@@ -257,6 +257,22 @@ test("2000 characters exactly is still accepted", async () => {
 	assert.equal(status, 200);
 });
 
+test("line breaks submitted as CRLF count as one character, as the form's counter does", async () => {
+	const fake = upstreams();
+	const script = loadEdgeScript({
+		env: ENV,
+		fetch: fake.fetch,
+	});
+	// 1000 characters + 999 CRLF line breaks: 1999 in the browser's maxlength count, 2998 on the wire
+	const description = Array(1000).fill("x").join("\r\n");
+	const { status } = await submit(
+		script,
+		application({ description })
+	);
+	assert.equal(status, 200);
+	assert.equal(fake.notionCalls().length, 1);
+});
+
 test("missing and invalid fields are reported per field", async () => {
 	const script = loadEdgeScript({
 		env: ENV,

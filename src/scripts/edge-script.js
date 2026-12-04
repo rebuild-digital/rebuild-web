@@ -563,7 +563,9 @@ function parseFormData(formData, isPromotion) {
  * message next to its field; `errors` keeps the flat list for older cached copies of the form.
  */
 function parseApplication(formData) {
-  const field = (key) => (formData.get(key) || "").toString().trim();
+  // Browsers submit textarea line breaks as CRLF but count them as one character for maxlength,
+  // so normalise to LF before measuring: an answer the form accepted must not fail here.
+  const field = (key) => (formData.get(key) || "").toString().replace(/\r\n?/g, "\n").trim();
   const fieldErrors = {};
   const fail = (name, message) => {
     if (!fieldErrors[name]) fieldErrors[name] = message;
