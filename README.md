@@ -101,6 +101,14 @@ npm run clean      # Clear .cache/ and dist/
 npm run build:css  # Rebuild CSS only
 ```
 
+### Tests
+
+```bash
+npm test           # Edge script form handler tests (Node's built-in test runner, no extra dependencies)
+```
+
+The tests load `src/scripts/edge-script.js` with stubbed Bunny, `Deno.env` and `fetch` (see `tests/load-edge-script.mjs`), so they run without network access or credentials.
+
 ---
 
 ## Content Reference

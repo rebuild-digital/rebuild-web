@@ -266,121 +266,21 @@ async function handleFormSubmission(request, url, corsHeaders) {
     // Parse and validate (for Notion forms)
 
     const submission = parseFormData(formData, isPromotion);
+    const json = (body, status) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
 
-    // Deduplicate rapid submissions based on form type + email
-    const email = submission.data?.email;
-    const formType = submission.data?.type || "unknown";
-    const dedupKey = email ? `${formType}:${email.toLowerCase()}` : null;
-    if (dedupKey) {
-      const lastSubmission = recentSubmissions.get(dedupKey);
-      const now = Date.now();
-
-      if (lastSubmission && now - lastSubmission < DEDUP_WINDOW_MS) {
-        console.log(
-          `Duplicate submission blocked for: ${maskEmail(email)} (within ${DEDUP_WINDOW_MS}ms)`
-        );
-        const successMessage =
-          submission.data?.type === "application_rebuild1"
-            ? "Registration submitted successfully! We will be in touch soon."
-            : submission.data?.type === "gathering_invitation"
-            ? "Gathering invitation request submitted successfully"
-            : isPromotion
-            ? "Suggestion submitted successfully, thank you!"
-            : "Your application was submitted successfully, thanks!";
-
-        return new Response(
-          JSON.stringify({
-            success: true,
-            message: successMessage,
-          }),
-          {
-            status: 200,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      recentSubmissions.set(dedupKey, now);
-
-      // Clean up old entries to prevent memory bloat
-      if (recentSubmissions.size > 1000) {
-        const cutoff = now - DEDUP_WINDOW_MS;
-        for (const [key, timestamp] of recentSubmissions.entries()) {
-          if (timestamp < cutoff) {
-            recentSubmissions.delete(key);
-          }
-        }
-      }
-    }
-
+    // Validate before deduplicating, so a corrected resubmission is never mistaken for a duplicate
     if (!submission.isValid) {
-      return new Response(
-        JSON.stringify({
-          error: "Missing required fields",
-          details: submission.errors,
-        }),
-
+      return json(
         {
-          status: 400,
-
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // If user opted into newsletter, sign them up to MailerLite FIRST
-    if (submission.data.newsletter) {
-      // Get email - different forms use different field names
-      const emailAddress = submission.data.email || submission.data.yourEmail;
-
-      if (emailAddress && emailAddress !== "Not provided") {
-        console.log(`Newsletter signup requested for: ${maskEmail(emailAddress)}`);
-
-        // Prepare data for MailerLite
-        const mailerliteData = {
-          email: emailAddress,
-          firstName: submission.data.builderName || submission.data.name || submission.data.yourName || null,
-          lastName: null,
-          interest: null, // No interest field captured on these forms
-        };
-
-        // Add custom fields for Rebuild1 registrations
-        if (submission.data.type === "application_rebuild1") {
-          mailerliteData.customFields = {
-            organisation: submission.data.organisation,
-            role: submission.data.role,
-            country: submission.data.country,
-          };
-          // Use Rebuild1-specific group ID for event registrations
-          mailerliteData.groupId = Deno.env.get("MAILERLITE_REBUILD1_GROUP_ID");
-        }
-
-        const mailerLiteResult = await sendToMailerLite(mailerliteData);
-
-        if (mailerLiteResult.success) {
-          console.log(`Successfully added ${maskEmail(emailAddress)} to MailerLite`);
-        } else {
-          // Log the error but don't fail the form submission
-          console.error(`Failed to add ${maskEmail(emailAddress)} to MailerLite`);
-        }
-      } else {
-        console.log('Newsletter signup requested but no valid email provided');
-      }
-    }
-
-    // Send to Notion
-
-    const notionResponse = await sendToNotion(
-      submission.data,
-      isPromotion,
-      request
-    );
-
-    if (!notionResponse.ok) {
-      const errorBody = await notionResponse.text();
-      console.error("Notion API error:", notionResponse.status, errorBody);
-      throw new Error(
-        `Failed to create Notion entry: ${notionResponse.status} - ${errorBody}`
+          error: "Validation failed",
+          details: submission.errors,
+          ...(submission.fieldErrors ? { fieldErrors: submission.fieldErrors } : {}),
+        },
+        400
       );
     }
 
@@ -393,20 +293,60 @@ async function handleFormSubmission(request, url, corsHeaders) {
         ? "Suggestion submitted successfully, thank you!"
         : "Your application was submitted successfully, thanks!";
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: successMessage,
-      }),
-
-      {
-        status: 200,
-
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // Deduplicate rapid double-submits based on form type + email. The key is released again if
+    // saving fails, so a retry is processed rather than answered with a success that saved nothing.
+    const email = submission.data.email;
+    const dedupKey = email ? `${submission.data.type}:${email.toLowerCase()}` : null;
+    const now = Date.now();
+    if (dedupKey) {
+      const lastSubmission = recentSubmissions.get(dedupKey);
+      if (lastSubmission && now - lastSubmission < DEDUP_WINDOW_MS) {
+        console.log(`Duplicate submission blocked for: ${maskEmail(email)} (within ${DEDUP_WINDOW_MS}ms)`);
+        return json({ success: true, message: successMessage }, 200);
       }
-    );
+      recentSubmissions.set(dedupKey, now);
+
+      // Clean up old entries to prevent memory bloat
+      if (recentSubmissions.size > 1000) {
+        const cutoff = now - DEDUP_WINDOW_MS;
+        for (const [key, timestamp] of recentSubmissions.entries()) {
+          if (timestamp < cutoff) recentSubmissions.delete(key);
+        }
+      }
+    }
+
+    // Save the submission first: it is the part that must not be lost
+    let notionResponse;
+    try {
+      notionResponse = await sendToNotion(submission.data, isPromotion, request);
+    } catch (error) {
+      notionResponse = null;
+      console.error(`Notion request failed (${submission.data.type}):`, error.name);
+    }
+
+    if (!notionResponse || !notionResponse.ok) {
+      if (notionResponse) {
+        // Log only Notion's error code: validation messages can echo submitted values
+        const notionError = await notionResponse.json().catch(() => ({}));
+        console.error(
+          `Notion API error (${submission.data.type}):`,
+          notionResponse.status,
+          notionError.code || "unknown"
+        );
+      }
+      if (dedupKey) recentSubmissions.delete(dedupKey);
+      return json({ error: "Submission failed", message: "Unable to save your submission right now" }, 502);
+    }
+
+    // Side effect: newsletter opt-in. A failure here is logged but never fails the submission.
+    if (submission.data.newsletter) {
+      await subscribeOptIn(submission.data);
+    }
+
+    return json({ success: true, message: successMessage }, 200);
   } catch (error) {
-    console.error("Form submission error:", error);
+    // error.message only: never log the request body or upstream responses
+    console.error("Form submission error:", error && error.message);
 
     return new Response(
       JSON.stringify({
@@ -423,7 +363,105 @@ async function handleFormSubmission(request, url, corsHeaders) {
   }
 }
 
+/** Newsletter opt-in from a Notion form. Never throws; failures are logged without the address. */
+async function subscribeOptIn(data) {
+  // Get email - different forms use different field names
+  const emailAddress = data.email || data.yourEmail;
+  if (!emailAddress || emailAddress === "Not provided") {
+    console.log("Newsletter signup requested but no valid email provided");
+    return;
+  }
+
+  console.log(`Newsletter signup requested for: ${maskEmail(emailAddress)}`);
+  const mailerliteData = {
+    email: emailAddress,
+    firstName: data.builderName || data.name || data.yourName || null,
+    lastName: null,
+    interest: null, // No interest field captured on these forms
+  };
+
+  // Add custom fields for Rebuild1 registrations
+  if (data.type === "application_rebuild1") {
+    mailerliteData.customFields = {
+      organisation: data.organisation,
+      role: data.role,
+      country: data.country,
+    };
+    // Use Rebuild1-specific group ID for event registrations
+    mailerliteData.groupId = Deno.env.get("MAILERLITE_REBUILD1_GROUP_ID");
+  }
+
+  try {
+    const result = await sendToMailerLite(mailerliteData);
+    if (result.success) {
+      console.log(`Successfully added ${maskEmail(emailAddress)} to MailerLite`);
+    } else {
+      console.error(`Failed to add ${maskEmail(emailAddress)} to MailerLite (${result.error || "unknown"})`);
+    }
+  } catch (error) {
+    console.error(`Failed to add ${maskEmail(emailAddress)} to MailerLite:`, error && error.name);
+  }
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Directory application limits. Notion rejects a whole page when any rich text value is over
+// 2000 characters (and email/phone over 200), so values are checked here, field by field, and
+// the form shows the same limits with maxlength (src/_includes/components/forms/builder-application-form.njk).
+const APPLICATION_LIMITS = {
+  builder_name: 200,
+  email: 200,
+  phone: 50,
+  website: 2000,
+  description: 2000,
+  impact: 2000,
+  team_size: 50,
+  option: 100, // select values (category, location)
+};
+// Must match the Project Stage options on the form and in the Notion database
+const APPLICATION_STAGES = ["Idea", "Alpha", "Beta", "Growth"];
+
+// Upstream calls get a deadline so a slow service cannot hold the submission open until the
+// edge runtime kills it (the browser then gets no usable response and the entry is lost)
+const NOTION_TIMEOUT_MS = 10000;
+const MAILERLITE_TIMEOUT_MS = 5000;
+
+async function fetchWithTimeout(resource, init, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(resource, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * "example.eu", "www.example.eu/path" and "https://example.eu" all become an absolute
+ * http(s) URL. Returns null when the value cannot be a web address.
+ */
+function normalizeWebsite(value) {
+  const trimmed = (value || "").toString().trim();
+  if (!trimmed) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (!parsed.hostname.includes(".") || /\s/.test(trimmed)) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Team Size is free text stored as text in Notion ("1+", "2-5", "about 10" are all fine).
+ * Only whitespace is tidied; an empty value is recorded as "Not specified".
+ */
+function normalizeTeamSize(value) {
+  const tidy = (value || "").toString().replace(/\s+/g, " ").trim();
+  return tidy || "Not specified";
+}
 
 function parseFormData(formData, isPromotion) {
   const errors = [];
@@ -515,57 +553,94 @@ function parseFormData(formData, isPromotion) {
 
     return { isValid: errors.length === 0, errors, data };
   } else {
-    const data = {
-      type: "application",
-
-      builderName: formData.get("builder_name"),
-
-      email: formData.get("email"),
-
-      phone: formData.get("phone") || "Not provided",
-
-      website: formData.get("website"),
-
-      category: formData.get("category"),
-
-      location: formData.get("location"),
-
-      description: formData.get("description"),
-
-      impact: formData.get("impact"),
-
-      stage: formData.get("stage"),
-
-      teamSize: formData.get("team_size") || "Not specified",
-
-      consent: formData.get("consent") === "on",
-
-      newsletter: formData.get("newsletter") === "on",
-
-      submittedAt: new Date().toISOString(),
-    };
-
-    if (!data.builderName) errors.push("Name/Organization is required");
-
-    if (!data.email) errors.push("Email is required");
-    else if (!EMAIL_REGEX.test(data.email)) errors.push("Invalid email address");
-
-    if (!data.website) errors.push("Website is required");
-
-    if (!data.category) errors.push("Category is required");
-
-    if (!data.location) errors.push("Location is required");
-
-    if (!data.description) errors.push("Description is required");
-
-    if (!data.impact) errors.push("Impact is required");
-
-    if (!data.stage) errors.push("Project stage is required");
-
-    if (!data.consent) errors.push("Consent is required");
-
-    return { isValid: errors.length === 0, errors, data };
+    return parseApplication(formData);
   }
+}
+
+/**
+ * Directory application (/api/builder-application).
+ * Returns field-level errors keyed by the form's field names, so the form can show each
+ * message next to its field; `errors` keeps the flat list for older cached copies of the form.
+ */
+function parseApplication(formData) {
+  // Browsers submit textarea line breaks as CRLF but count them as one character for maxlength,
+  // so normalise to LF before measuring: an answer the form accepted must not fail here.
+  const field = (key) => (formData.get(key) || "").toString().replace(/\r\n?/g, "\n").trim();
+  const fieldErrors = {};
+  const fail = (name, message) => {
+    if (!fieldErrors[name]) fieldErrors[name] = message;
+  };
+  const tooLong = (name, value, label) => {
+    if (value.length > APPLICATION_LIMITS[name])
+      fail(name, `${label} must be ${APPLICATION_LIMITS[name]} characters or fewer (currently ${value.length})`);
+  };
+
+  const builderName = field("builder_name");
+  const email = field("email");
+  const phone = field("phone");
+  const websiteInput = field("website");
+  const website = normalizeWebsite(websiteInput);
+  const category = field("category");
+  const location = field("location");
+  const description = field("description");
+  const impact = field("impact");
+  const stage = field("stage");
+  const teamSize = normalizeTeamSize(formData.get("team_size"));
+
+  if (!builderName) fail("builder_name", "Please enter the platform name");
+  tooLong("builder_name", builderName, "Platform name");
+
+  if (!email) fail("email", "Please enter your email address");
+  else if (!EMAIL_REGEX.test(email)) fail("email", "Please enter a valid email address, like name@example.com");
+  tooLong("email", email, "Email");
+
+  tooLong("phone", phone, "Phone number");
+
+  if (!websiteInput) fail("website", "Please enter a website or LinkedIn address");
+  else if (!website) fail("website", "Please enter a web address, like example.eu or https://linkedin.com/company/…");
+  else tooLong("website", website, "Website");
+
+  if (!category) fail("category", "Please choose a category");
+  else if (category.length > APPLICATION_LIMITS.option || category.includes(","))
+    fail("category", "Please choose a category from the list");
+
+  if (!location) fail("location", "Please choose a location");
+  else if (location.length > APPLICATION_LIMITS.option || location.includes(","))
+    fail("location", "Please choose a location from the list");
+
+  if (!description) fail("description", "Please describe what you are building");
+  tooLong("description", description, "This answer");
+
+  if (!impact) fail("impact", "Please tell us how far you are");
+  tooLong("impact", impact, "This answer");
+
+  if (!stage) fail("stage", "Please choose a project stage");
+  else if (!APPLICATION_STAGES.includes(stage)) fail("stage", "Please choose a project stage from the list");
+
+  tooLong("team_size", teamSize, "Team size");
+
+  const consent = formData.get("consent") === "on";
+  if (!consent) fail("consent", "Please agree to be included in the directory");
+
+  const data = {
+    type: "application",
+    builderName,
+    email,
+    phone: phone || "Not provided",
+    website,
+    category,
+    location,
+    description,
+    impact,
+    stage,
+    teamSize,
+    consent,
+    newsletter: formData.get("newsletter") === "on",
+    submittedAt: new Date().toISOString(),
+  };
+
+  const errors = Object.values(fieldErrors);
+  return { isValid: errors.length === 0, errors, fieldErrors, data };
 }
 
 async function sendToNotion(data, isPromotion, request) {
@@ -596,19 +671,19 @@ async function sendToNotion(data, isPromotion, request) {
 
   console.log("Sending to Notion: form submission received");
 
-  return fetch("https://api.notion.com/v1/pages", {
-    method: "POST",
-
-    headers: {
-      Authorization: `Bearer ${NOTION_API_KEY}`,
-
-      "Content-Type": "application/json",
-
-      "Notion-Version": "2022-06-28",
+  return fetchWithTimeout(
+    "https://api.notion.com/v1/pages",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${NOTION_API_KEY}`,
+        "Content-Type": "application/json",
+        "Notion-Version": "2022-06-28",
+      },
+      body: JSON.stringify(notionPayload),
     },
-
-    body: JSON.stringify(notionPayload),
-  });
+    NOTION_TIMEOUT_MS
+  );
 }
 
 function buildPromotionProperties(data) {
@@ -1192,7 +1267,7 @@ async function sendToMailerLite(data) {
     console.log("Sending to MailerLite:", maskEmail(subscriberData.email));
 
     // Make API request to MailerLite
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       "https://api.mailerlite.com/api/v2/subscribers",
       {
         method: "POST",
@@ -1201,10 +1276,11 @@ async function sendToMailerLite(data) {
           "X-MailerLite-ApiKey": MAILERLITE_API_KEY,
         },
         body: JSON.stringify(subscriberData),
-      }
+      },
+      MAILERLITE_TIMEOUT_MS
     );
 
-    const responseData = await response.json();
+    const responseData = await response.json().catch(() => ({}));
 
     // Handle success
     if (response.ok) {
@@ -1260,7 +1336,7 @@ async function sendToMailerLite(data) {
       status: 500,
     };
   } catch (error) {
-    console.error("MailerLite request failed:", error);
+    console.error("MailerLite request failed:", error && error.name);
     return {
       success: false,
       error: "Network error",
