@@ -6,7 +6,7 @@ text (default: 'Submit') - submitVariant: Button variant - 'primary', 'secondary
 'email', 'tel', 'url', 'textarea', 'select', 'checkbox', 'radio' - name: Field name attribute - id:
 Field id attribute (defaults to name) - label: Field label text - placeholder: Placeholder text
 (optional) - required: Boolean (default: false) - helpText: Help text below field (optional) - rows:
-Number of rows for textarea (default: 4) - options: Array of options for select/radio (array of
+Number of rows for textarea (default: 4) - maxlength: character limit for text inputs and textareas (textareas also show a counter) - options: Array of options for select/radio (array of
 strings or {value, label} objects) - class: Additional CSS classes (optional) - type 'heading':
 renders label as a sub-heading inside the form, helpText as its intro - type 'radio-cards': a
 fieldset of selectable cards; options are {value, label, description, fixed} objects; liveOptionsUrl: JSON
@@ -130,6 +130,7 @@ formMethod = method | default('POST') %}
         id="{{ field.id | default(field.name) }}"
         name="{{ field.name }}"
         rows="{{ field.rows | default(4) }}"
+        {% if field.helpText %}aria-describedby="{{ field.id | default(field.name) }}-help"{% endif %}
         {%
         if
         field.placeholder
@@ -167,6 +168,7 @@ formMethod = method | default('POST') %}
               <select
         id="{{ field.id | default(field.name) }}"
         name="{{ field.name }}"
+        {% if field.helpText %}aria-describedby="{{ field.id | default(field.name) }}-help"{% endif %}
         {%
         if
         field.required
@@ -244,12 +246,14 @@ formMethod = method | default('POST') %}
         endif
         %}
         {% if field.autocomplete %}autocomplete="{{ field.autocomplete }}"{% endif %}
+        {% if field.maxlength %}maxlength="{{ field.maxlength }}"{% endif %}
+        {% if field.helpText %}aria-describedby="{{ field.id | default(field.name) }}-help"{% endif %}
         class="w-full max-w-full px-sm py-sm border-2 border-dark focus:outline-none focus:ring-2 focus:ring-blue {{ field.class }}"
         style="width: 100%; max-width: 100%"
 />
             {% endif %}
             {% if field.helpText %}
-              <p class="text-sm text-dark mt-xs">{{ field.helpText }}</p>
+              <p id="{{ field.id | default(field.name) }}-help" class="text-sm text-dark mt-xs">{{ field.helpText }}</p>
             {% endif %}
           {% endif %}
         </div>

@@ -935,6 +935,14 @@
 
 /* Utilities Layer - Custom animations */
 @layer utilities {
+  /* Form fields the server rejected (set by form-handler.js with the message under the field).
+     In the utilities layer so it wins over the fields' border-dark class. */
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"],
+  select[aria-invalid="true"] {
+    border-color: var(--color-red);
+  }
+
   @keyframes marquee-reverse {
     0% {
       transform: translateX(-50%);

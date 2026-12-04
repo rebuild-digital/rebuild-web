@@ -116,6 +116,69 @@ function initializeLiveOptions(form) {
   });
 }
 
+// Field-level errors from the server ({ fieldErrors: { fieldName: message } }): each message is
+// shown under its field, linked with aria-describedby and flagged with aria-invalid; the first
+// invalid field gets focus. An error clears as soon as that field is edited.
+const FIELD_ERROR_CLASS = "form-field-error";
+
+function fieldControl(form, name) {
+  const control = form.elements.namedItem(name);
+  if (!control) return null;
+  // Radio groups come back as a RadioNodeList; flag the first radio
+  return control instanceof RadioNodeList ? control[0] : control;
+}
+
+function clearFieldError(control) {
+  if (!control) return;
+  const errorId = control.dataset.errorId;
+  if (!errorId) return;
+  const message = document.getElementById(errorId);
+  if (message) message.remove();
+  control.removeAttribute("aria-invalid");
+  const describedBy = (control.getAttribute("aria-describedby") || "")
+    .split(/\s+/)
+    .filter((id) => id && id !== errorId);
+  if (describedBy.length) control.setAttribute("aria-describedby", describedBy.join(" "));
+  else control.removeAttribute("aria-describedby");
+  delete control.dataset.errorId;
+}
+
+function clearFieldErrors(form) {
+  form.querySelectorAll("[data-error-id]").forEach(clearFieldError);
+}
+
+// Returns the number of fields marked; messages for fields not on the form are ignored
+function showFieldErrors(form, fieldErrors) {
+  const marked = [];
+  Object.entries(fieldErrors || {}).forEach(([name, text]) => {
+    const control = fieldControl(form, name);
+    if (!control || typeof text !== "string") return;
+    clearFieldError(control);
+
+    const errorId = `${form.id}-${control.id || name}-error`;
+    const message = document.createElement("p");
+    message.id = errorId;
+    message.className = `${FIELD_ERROR_CLASS} text-sm text-red mt-xs`;
+    message.textContent = text;
+    const wrapper = control.closest(".form-field") || control.parentElement;
+    wrapper.appendChild(message);
+
+    control.setAttribute("aria-invalid", "true");
+    const describedBy = (control.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    control.setAttribute("aria-describedby", [errorId, ...describedBy].join(" "));
+    control.dataset.errorId = errorId;
+    marked.push(control);
+  });
+
+  // Focus the first invalid field in the order it appears on the form
+  const first = Array.from(form.elements).find((el) => marked.includes(el));
+  if (first) {
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  return marked.length;
+}
+
 // Form submission handler
 function initializeFormHandler(form) {
   const formId = form.id;
@@ -131,6 +194,19 @@ function initializeFormHandler(form) {
   initializeCharCounters(form);
   initializeConditionalFields(form);
   initializeLiveOptions(form);
+
+  // A field's server error goes away once the person edits it
+  const clearOnEdit = (event) => {
+    if (event.target && event.target.dataset && event.target.dataset.errorId) clearFieldError(event.target);
+  };
+  form.addEventListener("input", clearOnEdit);
+  form.addEventListener("change", clearOnEdit);
+
+  // Keep the form's own fallback message, so a server detail shown once does not replace it for good
+  const fallbackErrorEl = document.getElementById(formId + "-error");
+  const fallbackErrorText = fallbackErrorEl && fallbackErrorEl.querySelector("p")
+    ? fallbackErrorEl.querySelector("p").textContent.trim()
+    : "";
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -154,8 +230,17 @@ function initializeFormHandler(form) {
     // Hide previous messages
     if (successEl) successEl.classList.add("hidden");
     if (errorEl) errorEl.classList.add("hidden");
+    clearFieldErrors(form);
 
     if (!submitBtn) return;
+
+    const showError = (text) => {
+      if (!errorEl) return;
+      const errorMsg = errorEl.querySelector("p");
+      if (errorMsg) errorMsg.textContent = text || fallbackErrorText;
+      errorEl.classList.remove("hidden");
+      errorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
 
     // Disable submit button
     submitBtn.disabled = true;
@@ -172,8 +257,13 @@ function initializeFormHandler(form) {
         },
       });
 
-      const data = await response.json();
-      console.log("Response:", data);
+      // A gateway or proxy error page is not JSON: treat it as a server error, not a crash
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (parseError) {
+        data = {};
+      }
 
       if (response.ok) {
         if (successEl) {
@@ -181,25 +271,25 @@ function initializeFormHandler(form) {
           successEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
         form.reset();
-      } else {
+      } else if (data.fieldErrors && showFieldErrors(form, data.fieldErrors) > 0) {
+        // Each problem is shown next to its field; the alert only points to them
         if (errorEl) {
-          // Show error message with details if available
-          if (data.details) {
-            const errorMsg = errorEl.querySelector("p");
-            if (errorMsg) {
-              errorMsg.textContent = data.details.join(", ");
-            }
-          }
+          const errorMsg = errorEl.querySelector("p");
+          if (errorMsg) errorMsg.textContent = "Please correct the highlighted fields and submit again.";
           errorEl.classList.remove("hidden");
-          errorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
+      } else if (response.status >= 400 && response.status < 500 && Array.isArray(data.details) && data.details.length) {
+        // Forms whose server returns only a list of problems
+        showError(data.details.join(", "));
+      } else {
+        // Server or upstream failure: the form's own message, with its contact route
+        console.error("Form submission failed with status", response.status);
+        showError();
       }
     } catch (error) {
-      console.error("Form submission error:", error);
-      if (errorEl) {
-        errorEl.classList.remove("hidden");
-        errorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      // Network failure, or the request was blocked before reaching the server
+      console.error("Form submission error:", error && error.name);
+      showError();
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
