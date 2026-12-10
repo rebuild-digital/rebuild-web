@@ -31,3 +31,5 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+# Local-only data that must never reach the public repo (e.g. seating guest list)
+*.local.json

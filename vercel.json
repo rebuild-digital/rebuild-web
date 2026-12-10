@@ -12,6 +12,18 @@
 			"permanent": true
 		}
 	],
+	"rewrites": [
+		{
+			"source": "/",
+			"has": [
+				{
+					"type": "host",
+					"value": "seating.rebuild.net"
+				}
+			],
+			"destination": "/seating/"
+		}
+	],
 	"headers": [
 		{
 			"source": "/(.*)",
@@ -48,6 +60,30 @@
 		},
 		{
 			"source": "/beyond(/.*)?",
+			"headers": [
+				{
+					"key": "X-Robots-Tag",
+					"value": "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai"
+				}
+			]
+		},
+		{
+			"source": "/seating(/.*)?",
+			"headers": [
+				{
+					"key": "X-Robots-Tag",
+					"value": "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai"
+				}
+			]
+		},
+		{
+			"source": "/(.*)",
+			"has": [
+				{
+					"type": "host",
+					"value": "seating.rebuild.net"
+				}
+			],
 			"headers": [
 				{
 					"key": "X-Robots-Tag",
