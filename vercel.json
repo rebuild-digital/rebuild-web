@@ -10,9 +10,7 @@
 			"source": "/sdf/:path*",
 			"destination": "https://social-design-review.vercel.app/",
 			"permanent": true
-		}
-	],
-	"rewrites": [
+		},
 		{
 			"source": "/",
 			"has": [
@@ -21,7 +19,8 @@
 					"value": "seating.rebuild.net"
 				}
 			],
-			"destination": "/seating/"
+			"destination": "/seating/",
+			"permanent": false
 		}
 	],
 	"headers": [
