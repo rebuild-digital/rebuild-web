@@ -270,6 +270,7 @@
 
 	const SORT_MODES = ["shuffled", "az", "country"];
 	const UNKNOWN_COUNTRY = "Unknown";
+	const VIEW_MODES = ["cards", "list"];
 
 	/** Compare names for A–Z: accents and case ignored; names with no letters or digits last. */
 	function compareNames(a, b) {
@@ -347,6 +348,10 @@
 			sort: SORT_MODES.includes(params.get("sort"))
 				? params.get("sort")
 				: "shuffled",
+			// "" when the URL doesn't say, so a saved preference can apply.
+			view: VIEW_MODES.includes(params.get("view"))
+				? params.get("view")
+				: "",
 		};
 	}
 
@@ -360,6 +365,7 @@
 			params.set("category", state.categories.join(","));
 		if (state.sort && state.sort !== "shuffled")
 			params.set("sort", state.sort);
+		if (state.view === "list") params.set("view", "list");
 		const out = params.toString().replace(/%2C/g, ",");
 		return out ? `?${out}` : "";
 	}
