@@ -171,20 +171,109 @@ test("an empty query keeps every platform in list order", () => {
 	);
 });
 
-test("URL state round-trips search and categories", () => {
+test("URL state round-trips search, country and categories", () => {
 	const state = {
 		q: "tête à tête",
+		country: "United Kingdom",
 		categories: ["Dating", "Social marketplace"],
 	};
 	const qs = Q.writeState(state);
 	assert.match(qs, /category=Dating,Social\+marketplace/);
+	assert.match(qs, /country=United\+Kingdom/);
 	assert.deepEqual(Q.readState(qs), state);
 	assert.equal(
-		Q.writeState({ q: "  ", categories: [] }),
+		Q.writeState({ q: "  ", country: "", categories: [] }),
 		""
 	);
 	assert.deepEqual(Q.readState(""), {
 		q: "",
+		country: "",
 		categories: [],
+	});
+});
+
+const ITEMS = [
+	{ categories: ["Dating"], countries: ["Denmark"] },
+	{
+		categories: ["Dating", "Events"],
+		countries: ["Germany"],
+	},
+	{ categories: ["Events"], countries: ["Denmark"] },
+	{
+		categories: ["Community"],
+		countries: ["Denmark", "Sweden"],
+	},
+	{ categories: ["Community"], countries: ["Germany"] },
+];
+const ALL = ITEMS.map((_, index) => ({ index }));
+const counts = (map) => Object.fromEntries([...map].sort());
+const shown = (r) => r.visible.map((h) => h.index);
+
+test("applyFilters with no filters shows everything and counts it all", () => {
+	const r = Q.applyFilters(ITEMS, ALL, {
+		categories: [],
+		country: "",
+	});
+	assert.deepEqual(shown(r), [0, 1, 2, 3, 4]);
+	assert.deepEqual(counts(r.categoryCounts), {
+		Community: 2,
+		Dating: 2,
+		Events: 2,
+	});
+	assert.deepEqual(counts(r.countryCounts), {
+		Denmark: 3,
+		Germany: 2,
+		Sweden: 1,
+	});
+});
+
+test("country AND categories; categories OR among themselves", () => {
+	const r = Q.applyFilters(ITEMS, ALL, {
+		categories: ["Dating", "Events"],
+		country: "Denmark",
+	});
+	assert.deepEqual(shown(r), [0, 2]);
+});
+
+test("each facet's counts reflect the other facet, not itself", () => {
+	const r = Q.applyFilters(ITEMS, ALL, {
+		categories: ["Dating"],
+		country: "Denmark",
+	});
+	// Category counts: within Denmark, regardless of the Dating selection.
+	assert.deepEqual(counts(r.categoryCounts), {
+		Community: 1,
+		Dating: 1,
+		Events: 1,
+	});
+	// Country counts: within Dating, regardless of the Denmark selection.
+	assert.deepEqual(counts(r.countryCounts), {
+		Denmark: 1,
+		Germany: 1,
+	});
+	assert.equal(r.inAnyCountry, 2); // Dating, any country
+	assert.equal(r.inAnyCategory, 3); // Denmark, any category
+});
+
+test("a platform in two countries counts once in each", () => {
+	const r = Q.applyFilters(ITEMS, ALL, {
+		categories: [],
+		country: "Sweden",
+	});
+	assert.deepEqual(shown(r), [3]);
+	assert.equal(r.countryCounts.get("Denmark"), 3);
+	assert.equal(r.countryCounts.get("Sweden"), 1);
+});
+
+test("applyFilters keeps the search ranking order and only counts hits", () => {
+	const hits = [{ index: 4 }, { index: 1 }, { index: 0 }];
+	const r = Q.applyFilters(ITEMS, hits, {
+		categories: [],
+		country: "Germany",
+	});
+	assert.deepEqual(shown(r), [4, 1]);
+	assert.deepEqual(counts(r.countryCounts), {
+		Denmark: 1,
+		Germany: 2,
 	});
 });

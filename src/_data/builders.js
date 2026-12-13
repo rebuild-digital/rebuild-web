@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { normalizeLink, hostOf } = require("../scripts/directory-query.js");
 
+const UNKNOWN_COUNTRY = "Unknown";
 const CACHE_FILE = path.join(__dirname, "../../.cache/builders.json");
 
 /**
@@ -19,9 +20,19 @@ function prepareBuilder(builder) {
   return {
     ...builder,
     name: String(builder.name || "").trim() || "Untitled",
+    country: cleanCountries(builder.country),
     link,
     host: link ? hostOf(link) : "",
   };
+}
+
+/** Trim country names, drop duplicates, and show placeholder values like "?" as "Unknown". */
+function cleanCountries(countries) {
+  const cleaned = (countries || [])
+    .map((c) => String(c).trim())
+    .filter(Boolean)
+    .map((c) => (/^[?\-–]+$/.test(c) ? UNKNOWN_COUNTRY : c));
+  return [...new Set(cleaned)];
 }
 
 module.exports = async function () {

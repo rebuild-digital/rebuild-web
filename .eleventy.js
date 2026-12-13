@@ -92,6 +92,15 @@ module.exports = async function (eleventyConfig) {
 		return shuffled;
 	});
 
+	// Distinct values of a list field across items, e.g. builders | distinctValues("country")
+	eleventyConfig.addFilter("distinctValues", (items, key) => {
+		const values = new Set();
+		(items || []).forEach((item) =>
+			(item[key] || []).forEach((v) => values.add(v))
+		);
+		return [...values];
+	});
+
 	// Category colors filter
 	eleventyConfig.addFilter("categoryColors", getMultipleCategoryColors);
 

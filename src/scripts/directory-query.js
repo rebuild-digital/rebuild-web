@@ -213,7 +213,62 @@
 		return hits;
 	}
 
-	/** Filter state from a query string: ?q=…&category=A,B */
+	/**
+	 * Apply the category and country filters to search hits, and count what each
+	 * filter option would show. Facets combine with AND; categories among themselves with OR.
+	 *
+	 * items: [{ categories: [], countries: [] }], indexed like the search hits.
+	 * filters: { categories: Set|Array, country: string ("" = all) }.
+	 * Returns { visible, categoryCounts, countryCounts, inAnyCountry, inAnyCategory }:
+	 * - visible: the hits that pass every filter, in hit order;
+	 * - categoryCounts: per category, hits passing the country filter that have it;
+	 * - countryCounts: per country, hits passing the category filter from there.
+	 * - inAnyCountry / inAnyCategory: totals for the "All countries" / "all categories" choice.
+	 * So each count answers "how many would I see if I picked this?" given the other facet.
+	 */
+	function applyFilters(items, hits, filters) {
+		const categories = new Set(filters.categories || []);
+		const country = filters.country || "";
+		const inCategories = (item) =>
+			categories.size === 0 ||
+			item.categories.some((c) => categories.has(c));
+		const inCountry = (item) =>
+			!country || item.countries.includes(country);
+
+		const visible = [];
+		let inAnyCountry = 0;
+		let inAnyCategory = 0;
+		const categoryCounts = new Map();
+		const countryCounts = new Map();
+		const bump = (map, key) =>
+			map.set(key, (map.get(key) || 0) + 1);
+
+		hits.forEach((hit) => {
+			const item = items[hit.index];
+			const catOk = inCategories(item);
+			const countryOk = inCountry(item);
+			if (catOk) inAnyCountry++;
+			if (countryOk) inAnyCategory++;
+			if (catOk && countryOk) visible.push(hit);
+			if (countryOk)
+				new Set(item.categories).forEach((c) =>
+					bump(categoryCounts, c)
+				);
+			if (catOk)
+				new Set(item.countries).forEach((c) =>
+					bump(countryCounts, c)
+				);
+		});
+		return {
+			visible,
+			categoryCounts,
+			countryCounts,
+			inAnyCountry,
+			inAnyCategory,
+		};
+	}
+
+	/** Filter state from a query string: ?q=…&country=Denmark&category=A,B */
 	function readState(searchString) {
 		const params = new URLSearchParams(searchString || "");
 		const list = (key) =>
@@ -223,6 +278,9 @@
 				.filter(Boolean);
 		return {
 			q: (params.get("q") || "").slice(0, 200),
+			country: (params.get("country") || "")
+				.trim()
+				.slice(0, 100),
 			categories: list("category"),
 		};
 	}
@@ -232,6 +290,7 @@
 		const params = new URLSearchParams();
 		if (state.q && state.q.trim())
 			params.set("q", state.q.trim());
+		if (state.country) params.set("country", state.country);
 		if (state.categories && state.categories.length)
 			params.set("category", state.categories.join(","));
 		const out = params.toString().replace(/%2C/g, ",");
@@ -247,6 +306,7 @@
 		indexPlatform,
 		scorePlatform,
 		search,
+		applyFilters,
 		readState,
 		writeState,
 	};
