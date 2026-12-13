@@ -18,8 +18,21 @@
     "application-rebuild1": "/forms/application-rebuild1.html",
   };
 
-  // Function to load and open form
-  async function loadForm(formType) {
+  // Fill named fields of the open form, e.g. { builder_name: "Fooapp" }. Leaves fields the visitor already typed in.
+  function prefillForm(prefill) {
+    const content = document.getElementById("form-sidebar-content");
+    if (!content || !prefill) return;
+    Object.entries(prefill).forEach(([name, value]) => {
+      if (!value) return;
+      const field = content.querySelector(`[name="${CSS.escape(name)}"]`);
+      if (!field || field.value) return;
+      field.value = value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  // Function to load and open form; prefill optionally fills fields by name.
+  async function loadForm(formType, prefill) {
     const url = formUrls[formType];
     if (!url) {
       console.error(`Unknown form type: ${formType}`);
@@ -34,6 +47,7 @@
 
       const html = await response.text();
       window.openFormSidebar(html);
+      prefillForm(prefill);
     } catch (error) {
       console.error("Error loading form:", error);
       // Fallback: show error message in sidebar
