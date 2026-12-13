@@ -60,7 +60,7 @@ permalink: /directory/index.html
 
     {% if builders and builders.length > 0 %}
       {# Search and country, side by side from md up #}
-      <div class="flex flex-col md:flex-row gap-md w-full lg:w-2/3">
+      <div class="flex flex-col md:flex-row gap-md w-full xl:w-5/6">
         <div id="directory-search-wrap" class="flex-1" hidden>
           <label for="directory-search" class="text-sm text-darker">Search by name, website or description</label>
           <input
@@ -75,12 +75,25 @@ permalink: /directory/index.html
             class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           >
         </div>
-        <div id="directory-country-wrap" class="md:w-72" hidden>
+        <div id="directory-country-wrap" class="md:w-64" hidden>
           <label for="directory-country" class="text-sm text-darker">Country</label>
           <select
             id="directory-country"
             class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           ></select>
+        </div>
+        <div id="directory-sort-wrap" class="md:w-52" hidden>
+          <label for="directory-sort" class="text-sm text-darker">Sort</label>
+          <select
+            id="directory-sort"
+            aria-describedby="directory-sort-hint"
+            class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            <option value="shuffled">Shuffled</option>
+            <option value="az">A–Z</option>
+            <option value="country">By country</option>
+          </select>
+          <p id="directory-sort-hint" class="text-xs text-darker mt-xs" hidden>Best matches first while searching</p>
         </div>
       </div>
 
@@ -112,7 +125,8 @@ permalink: /directory/index.html
         <div id="directory-notice-actions" class="flex flex-wrap gap-sm mt-md"></div>
       </div>
 
-      {# Responsive masonry layout using CSS columns #}
+      {# Responsive masonry layout using CSS columns. When sorted by country, directory-filter.js
+         moves the cards into one grid per country (#directory-groups), each under a heading. #}
       <div class="builders-masonry columns-1 md:columns-2 lg:columns-3 gap-xs" style="column-gap: 0.5rem;">
         {% for builder in builders %}
           <div class="break-inside-avoid mb-xs">
@@ -120,6 +134,7 @@ permalink: /directory/index.html
           </div>
         {% endfor %}
       </div>
+      <div id="directory-groups"></div>
     {% else %}
       <div class="rich-text">
         <p>No platforms available. This is definitely an error.</p>

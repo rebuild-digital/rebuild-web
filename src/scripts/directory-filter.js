@@ -36,6 +36,10 @@ class DirectoryFilter {
     this.searchInput = document.getElementById("directory-search");
     this.countryWrap = document.getElementById("directory-country-wrap");
     this.countrySelect = document.getElementById("directory-country");
+    this.sortWrap = document.getElementById("directory-sort-wrap");
+    this.sortSelect = document.getElementById("directory-sort");
+    this.sortHint = document.getElementById("directory-sort-hint");
+    this.groupsContainer = document.getElementById("directory-groups");
     this.statusBar = document.getElementById("directory-status-bar");
     this.status = document.getElementById("directory-status");
     this.clearButton = document.getElementById("directory-clear");
@@ -62,6 +66,7 @@ class DirectoryFilter {
 
     this.query = "";
     this.country = "";
+    this.sort = "shuffled";
     this.activeFilters = new Set();
     this.orderKey = "";
     this.searchTimer = null;
@@ -70,14 +75,16 @@ class DirectoryFilter {
   }
 
   init() {
-    if (!this.Q || !this.grid || !this.filterContainer || !this.countrySelect || this.items.length === 0) return;
+    if (!this.Q || !this.grid || !this.filterContainer || !this.countrySelect || !this.sortSelect || this.items.length === 0)
+      return;
 
     this.categories = this.collectCategories();
     this.countries = this.collectCountries();
 
-    // Restore a shared or bookmarked view (?q=…&country=…&category=…).
+    // Restore a shared or bookmarked view (?q=…&country=…&category=…&sort=…).
     const state = this.Q.readState(window.location.search);
     this.query = state.q;
+    this.sort = state.sort;
     if (this.countries.includes(state.country)) this.country = state.country;
     state.categories.filter((c) => this.categories.includes(c)).forEach((c) => this.activeFilters.add(c));
 
@@ -89,10 +96,16 @@ class DirectoryFilter {
       this.country = this.countrySelect.value;
       this.render();
     });
+    this.sortSelect.value = this.sort;
+    this.sortSelect.addEventListener("change", () => {
+      this.sort = this.sortSelect.value;
+      this.render();
+    });
     this.clearButton.addEventListener("click", () => this.clearAll());
 
     this.searchWrap.hidden = false;
     this.countryWrap.hidden = false;
+    this.sortWrap.hidden = false;
     this.statusBar.hidden = false;
     this.render();
   }
@@ -264,6 +277,7 @@ class DirectoryFilter {
     const exactVisible = exactHit && visible.includes(exactHit);
 
     this.applyVisibility(visible, searching);
+    this.sortHint.hidden = !searching || this.sort === "shuffled";
     this.filterContainer.querySelectorAll(".filter-button").forEach((button) => {
       const category = button.dataset.category;
       this.updateButtonState(button, this.activeFilters.has(category), categoryCounts.get(category) || 0);
@@ -277,29 +291,61 @@ class DirectoryFilter {
     this.writeUrl();
   }
 
-  /** Show matching cards; while searching, put the best matches first. */
+  /**
+   * Show matching cards in order: best match first while searching, otherwise by the
+   * chosen sort. "By country" moves the cards into one grid per country, under a heading.
+   */
   applyVisibility(visible, searching) {
     const shown = new Set(visible.map((hit) => hit.index));
     this.items.forEach((item, i) => {
       item.wrapper.hidden = !shown.has(i);
     });
 
-    const ordered = searching
-      ? visible.map((hit) => this.items[hit.index])
-      : this.items; // original (shuffled at build) order
-    const key = searching ? ordered.map((item) => item.order).join(",") : "default";
+    const indices = visible.map((hit) => hit.index);
+    const groups = searching
+      ? [{ label: "", indices }]
+      : this.Q.arrange(this.items, indices, this.sort, this.country);
+    const key = JSON.stringify(groups);
     if (key === this.orderKey) return;
     this.orderKey = key;
 
-    const fragment = document.createDocumentFragment();
-    ordered.forEach((item) => fragment.appendChild(item.wrapper));
-    if (searching) {
-      // Keep the hidden ones in the grid, after the results, in their original order.
-      this.items.forEach((item, i) => {
-        if (!shown.has(i)) fragment.appendChild(item.wrapper);
-      });
-    }
-    this.grid.appendChild(fragment);
+    const grouped = groups.some((group) => group.label);
+    const sections = document.createDocumentFragment();
+    const mainGrid = document.createDocumentFragment();
+
+    groups.forEach((group) => {
+      const target = grouped ? this.createGroup(group.label, group.indices.length, sections) : mainGrid;
+      group.indices.forEach((i) => target.appendChild(this.items[i].wrapper));
+    });
+    // Hidden cards stay in the main grid, in their original order.
+    this.items.forEach((item, i) => {
+      if (!shown.has(i)) mainGrid.appendChild(item.wrapper);
+    });
+
+    this.grid.appendChild(mainGrid);
+    this.groupsContainer.replaceChildren(sections);
+  }
+
+  /** A heading plus its own masonry grid; returns the grid to fill. */
+  createGroup(label, count, parent) {
+    const section = document.createElement("section");
+    section.className = "directory-group mt-xl first:mt-0";
+
+    const heading = document.createElement("h2");
+    heading.className = "text-2xl lg:text-3xl font-normal text-dark mb-md";
+    heading.textContent = label === UNKNOWN_COUNTRY ? "Unknown country" : label;
+    const countSpan = document.createElement("span");
+    countSpan.className = "text-lg text-darker ml-sm";
+    countSpan.textContent = String(count);
+    heading.appendChild(countSpan);
+
+    const grid = document.createElement("div");
+    grid.className = this.grid.className;
+    grid.style.columnGap = this.grid.style.columnGap;
+
+    section.append(heading, grid);
+    parent.appendChild(section);
+    return grid;
   }
 
   /** " in Denmark · Dating, Events", " · 5 categories", or "". */
@@ -389,6 +435,7 @@ class DirectoryFilter {
       q: this.query,
       country: this.country,
       categories: Array.from(this.activeFilters),
+      sort: this.sort,
     });
     if (qs === window.location.search) return;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs}${window.location.hash}`);
