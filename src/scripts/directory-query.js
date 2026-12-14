@@ -268,6 +268,68 @@
 		};
 	}
 
+	const SORT_MODES = ["shuffled", "az", "country"];
+	const UNKNOWN_COUNTRY = "Unknown";
+
+	/** Compare names for A–Z: accents and case ignored; names with no letters or digits last. */
+	function compareNames(a, b) {
+		const na = normalize(a);
+		const nb = normalize(b);
+		if (!na !== !nb) return na ? -1 : 1;
+		return (
+			na.localeCompare(nb) ||
+			String(a).localeCompare(String(b))
+		);
+	}
+
+	/** Countries A–Z, "Unknown" last. */
+	function compareCountries(a, b) {
+		if (a === b) return 0;
+		if (a === UNKNOWN_COUNTRY) return 1;
+		if (b === UNKNOWN_COUNTRY) return -1;
+		return a.localeCompare(b, "en", {
+			sensitivity: "base",
+		});
+	}
+
+	/**
+	 * Order the visible platforms for display when no search is active
+	 * (while searching, best match first wins).
+	 *
+	 * items: [{ name, countries }]; indices: the visible ones, in list (shuffled) order.
+	 * mode: "shuffled" keeps list order; "az" sorts by name; "country" groups by country.
+	 * country: the selected country filter, if any. A platform listed in several countries
+	 * is grouped under the selected one, otherwise under its first.
+	 * Returns groups: [{ label, indices }]; label is "" for the ungrouped modes.
+	 */
+	function arrange(items, indices, mode, country = "") {
+		const byName = (a, b) =>
+			compareNames(items[a].name, items[b].name) || a - b;
+		if (mode === "az")
+			return [
+				{ label: "", indices: [...indices].sort(byName) },
+			];
+		if (mode !== "country")
+			return [{ label: "", indices: [...indices] }];
+
+		const groups = new Map();
+		indices.forEach((i) => {
+			const countries = items[i].countries || [];
+			const key =
+				country && countries.includes(country)
+					? country
+					: countries[0] || UNKNOWN_COUNTRY;
+			if (!groups.has(key)) groups.set(key, []);
+			groups.get(key).push(i);
+		});
+		return [...groups.keys()]
+			.sort(compareCountries)
+			.map((label) => ({
+				label,
+				indices: groups.get(label).sort(byName),
+			}));
+	}
+
 	/** Filter state from a query string: ?q=…&country=Denmark&category=A,B */
 	function readState(searchString) {
 		const params = new URLSearchParams(searchString || "");
@@ -282,6 +344,9 @@
 				.trim()
 				.slice(0, 100),
 			categories: list("category"),
+			sort: SORT_MODES.includes(params.get("sort"))
+				? params.get("sort")
+				: "shuffled",
 		};
 	}
 
@@ -293,6 +358,8 @@
 		if (state.country) params.set("country", state.country);
 		if (state.categories && state.categories.length)
 			params.set("category", state.categories.join(","));
+		if (state.sort && state.sort !== "shuffled")
+			params.set("sort", state.sort);
 		const out = params.toString().replace(/%2C/g, ",");
 		return out ? `?${out}` : "";
 	}
@@ -307,6 +374,9 @@
 		scorePlatform,
 		search,
 		applyFilters,
+		compareNames,
+		compareCountries,
+		arrange,
 		readState,
 		writeState,
 	};

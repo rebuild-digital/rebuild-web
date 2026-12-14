@@ -171,15 +171,17 @@ test("an empty query keeps every platform in list order", () => {
 	);
 });
 
-test("URL state round-trips search, country and categories", () => {
+test("URL state round-trips search, country, categories and sort", () => {
 	const state = {
 		q: "tête à tête",
 		country: "United Kingdom",
 		categories: ["Dating", "Social marketplace"],
+		sort: "country",
 	};
 	const qs = Q.writeState(state);
 	assert.match(qs, /category=Dating,Social\+marketplace/);
 	assert.match(qs, /country=United\+Kingdom/);
+	assert.match(qs, /sort=country/);
 	assert.deepEqual(Q.readState(qs), state);
 	assert.equal(
 		Q.writeState({ q: "  ", country: "", categories: [] }),
@@ -189,7 +191,14 @@ test("URL state round-trips search, country and categories", () => {
 		q: "",
 		country: "",
 		categories: [],
+		sort: "shuffled",
 	});
+	// The default sort stays out of the URL; unknown values fall back to it.
+	assert.equal(
+		Q.writeState({ q: "", sort: "shuffled" }),
+		""
+	);
+	assert.equal(Q.readState("?sort=bogus").sort, "shuffled");
 });
 
 const ITEMS = [
@@ -276,4 +285,67 @@ test("applyFilters keeps the search ranking order and only counts hits", () => {
 		Denmark: 1,
 		Germany: 2,
 	});
+});
+
+const SORTABLE = [
+	{ name: "zebra", countries: ["Denmark"] },
+	{ name: "Ørth", countries: ["Germany"] },
+	{ name: "Älska", countries: ["Sweden", "Denmark"] },
+	{ name: "ᑕ¥βєяรקค¢є", countries: ["Unknown"] },
+	{ name: "bump", countries: ["Austria"] },
+	{ name: "Apple", countries: [] },
+];
+const SORT_ALL = SORTABLE.map((_, i) => i);
+const labelled = (groups) =>
+	groups.map((g) => [
+		g.label,
+		g.indices.map((i) => SORTABLE[i].name),
+	]);
+
+test("shuffled keeps list order", () => {
+	assert.deepEqual(
+		Q.arrange(SORTABLE, [3, 0, 2], "shuffled"),
+		[{ label: "", indices: [3, 0, 2] }]
+	);
+});
+
+test("A–Z ignores case and accents, puts names without letters last", () => {
+	assert.deepEqual(
+		labelled(Q.arrange(SORTABLE, SORT_ALL, "az")),
+		[
+			[
+				"",
+				[
+					"Älska",
+					"Apple",
+					"bump",
+					"Ørth",
+					"zebra",
+					"ᑕ¥βєяรקค¢є",
+				],
+			],
+		]
+	);
+});
+
+test("by country: groups A–Z, Unknown last, names A–Z inside", () => {
+	assert.deepEqual(
+		labelled(Q.arrange(SORTABLE, SORT_ALL, "country")),
+		[
+			["Austria", ["bump"]],
+			["Denmark", ["zebra"]],
+			["Germany", ["Ørth"]],
+			["Sweden", ["Älska"]],
+			["Unknown", ["Apple", "ᑕ¥βєяรקค¢є"]],
+		]
+	);
+});
+
+test("by country with a country selected groups multi-country platforms under it", () => {
+	assert.deepEqual(
+		labelled(
+			Q.arrange(SORTABLE, [0, 2], "country", "Denmark")
+		),
+		[["Denmark", ["Älska", "zebra"]]]
+	);
 });
