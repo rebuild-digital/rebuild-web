@@ -177,11 +177,13 @@ test("URL state round-trips search, country, categories and sort", () => {
 		country: "United Kingdom",
 		categories: ["Dating", "Social marketplace"],
 		sort: "country",
+		view: "list",
 	};
 	const qs = Q.writeState(state);
 	assert.match(qs, /category=Dating,Social\+marketplace/);
 	assert.match(qs, /country=United\+Kingdom/);
 	assert.match(qs, /sort=country/);
+	assert.match(qs, /view=list/);
 	assert.deepEqual(Q.readState(qs), state);
 	assert.equal(
 		Q.writeState({ q: "  ", country: "", categories: [] }),
@@ -192,6 +194,7 @@ test("URL state round-trips search, country, categories and sort", () => {
 		country: "",
 		categories: [],
 		sort: "shuffled",
+		view: "",
 	});
 	// The default sort stays out of the URL; unknown values fall back to it.
 	assert.equal(
@@ -199,6 +202,11 @@ test("URL state round-trips search, country, categories and sort", () => {
 		""
 	);
 	assert.equal(Q.readState("?sort=bogus").sort, "shuffled");
+	// Cards is the default view and stays out of the URL; an unknown view is ignored
+	// (so a saved preference can still apply).
+	assert.equal(Q.writeState({ q: "", view: "cards" }), "");
+	assert.equal(Q.readState("?view=cards").view, "cards");
+	assert.equal(Q.readState("?view=grid").view, "");
 });
 
 const ITEMS = [

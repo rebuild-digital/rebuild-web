@@ -99,8 +99,20 @@ permalink: /directory/index.html
 
       {# Category filters #}
       <div class="w-full lg:w-2/3 mt-lg">
-        <p class="text-sm text-darker">Filter by category</p>
-        <div class="mt-lg mb-lg" id="category-filters-wrapper">
+        <p id="category-filters-label" class="text-sm text-darker">Filter by category</p>
+        {# On phones the chips fold away behind this button (directory-filter.js shows it) #}
+        <button
+          id="category-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="category-filters-wrapper"
+          class="md:hidden w-full mb-lg flex justify-between items-center bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          hidden
+        >
+          <span>Categories <span id="category-toggle-count" class="text-darker"></span></span>
+          <span id="category-toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="md:mt-lg mb-lg" id="category-filters-wrapper">
           <div class="flex gap-xs flex-wrap" id="category-filters">
             {# Filters will be populated by JavaScript #}
           </div>
@@ -116,6 +128,11 @@ permalink: /directory/index.html
       <div id="directory-status-bar" class="flex flex-wrap items-baseline gap-x-md gap-y-xs mb-md" hidden>
         <p id="directory-status" class="text-lg text-dark" aria-live="polite"></p>
         <button id="directory-clear" type="button" class="text-base text-dark underline hover:no-underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" hidden>Clear all</button>
+        {# Cards | List #}
+        <div id="directory-view" role="group" aria-label="View" class="view-toggle ml-auto">
+          <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+          <button type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
       </div>
 
       {# Notice: shown when a search has no exact hit, or matches are hidden by category filters #}
@@ -126,7 +143,9 @@ permalink: /directory/index.html
       </div>
 
       {# Responsive masonry layout using CSS columns. When sorted by country, directory-filter.js
-         moves the cards into one grid per country (#directory-groups), each under a heading. #}
+         moves the cards into one grid per country (#directory-groups), each under a heading.
+         data-view="list" restyles the same cards as one row per platform (main.css). #}
+      <div id="directory-results" data-view="cards">
       <div class="builders-masonry columns-1 md:columns-2 lg:columns-3 gap-xs" style="column-gap: 0.5rem;">
         {% for builder in builders %}
           <div class="break-inside-avoid mb-xs">
@@ -135,6 +154,7 @@ permalink: /directory/index.html
         {% endfor %}
       </div>
       <div id="directory-groups"></div>
+      </div>
     {% else %}
       <div class="rich-text">
         <p>No platforms available. This is definitely an error.</p>

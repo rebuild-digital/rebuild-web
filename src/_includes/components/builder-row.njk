@@ -48,11 +48,11 @@ Builder object with name, link, category, country, description, tags, etc. #}
   {% endif %}
 
   <div
-    class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-xs lg:gap-0"
+    class="builder-meta flex flex-col lg:flex-row justify-between items-start lg:items-center gap-xs lg:gap-0"
   >
     {# Tags #}
     {% if builder.category and builder.category.length > 0 %}
-      <div class="flex gap-xs flex-wrap">
+      <div class="builder-tags flex gap-xs flex-wrap">
         {% for cat in builder.category %}
           {% set colors = [cat] | categoryColors %}
           <span class="inline-block rounded-lg px-3 py-2 {{ colors.bg }} {{ colors.text }} text-sm">{{ cat }}</span>
@@ -61,7 +61,7 @@ Builder object with name, link, category, country, description, tags, etc. #}
     {% endif %}
     {# Country #}
     {% if builder.country and builder.country.length > 0 %}
-      <div class="text-sm bg-light px-3 py-2 rounded-lg text-dark">{{ builder.country | join(", ") }}</div>
+      <div class="builder-country text-sm bg-light px-3 py-2 rounded-lg text-dark">{{ builder.country | join(", ") }}</div>
     {% endif %}
   </div>
 </div>

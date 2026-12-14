@@ -2,6 +2,7 @@
  * Directory page: search and category filters.
  * The matching and ranking rules live in directory-query.js (window.DirectoryQuery);
  * this file only reads the page, wires the controls and shows/hides/reorders cards.
+ * The list view is pure CSS (#directory-results[data-view="list"] in main.css).
  */
 
 const CATEGORY_ORDER = [
@@ -27,6 +28,8 @@ const SEARCH_DELAY_MS = 120;
 
 const UNKNOWN_COUNTRY = "Unknown";
 
+const VIEW_STORAGE_KEY = "directory-view";
+
 class DirectoryFilter {
   constructor() {
     this.Q = window.DirectoryQuery;
@@ -40,6 +43,13 @@ class DirectoryFilter {
     this.sortSelect = document.getElementById("directory-sort");
     this.sortHint = document.getElementById("directory-sort-hint");
     this.groupsContainer = document.getElementById("directory-groups");
+    this.results = document.getElementById("directory-results");
+    this.viewToggle = document.getElementById("directory-view");
+    this.categoryLabel = document.getElementById("category-filters-label");
+    this.categoryWrap = document.getElementById("category-filters-wrapper");
+    this.categoryToggle = document.getElementById("category-toggle");
+    this.categoryToggleCount = document.getElementById("category-toggle-count");
+    this.categoryToggleIcon = document.getElementById("category-toggle-icon");
     this.statusBar = document.getElementById("directory-status-bar");
     this.status = document.getElementById("directory-status");
     this.clearButton = document.getElementById("directory-clear");
@@ -67,6 +77,7 @@ class DirectoryFilter {
     this.query = "";
     this.country = "";
     this.sort = "shuffled";
+    this.view = "cards";
     this.activeFilters = new Set();
     this.orderKey = "";
     this.searchTimer = null;
@@ -85,6 +96,7 @@ class DirectoryFilter {
     const state = this.Q.readState(window.location.search);
     this.query = state.q;
     this.sort = state.sort;
+    this.view = state.view || readStoredView() || "cards";
     if (this.countries.includes(state.country)) this.country = state.country;
     state.categories.filter((c) => this.categories.includes(c)).forEach((c) => this.activeFilters.add(c));
 
@@ -102,12 +114,55 @@ class DirectoryFilter {
       this.render();
     });
     this.clearButton.addEventListener("click", () => this.clearAll());
+    this.initViewToggle();
+    this.initCategoryToggle();
 
     this.searchWrap.hidden = false;
     this.countryWrap.hidden = false;
     this.sortWrap.hidden = false;
     this.statusBar.hidden = false;
     this.render();
+  }
+
+  // ---------------------------------------------------------------- view and category fold
+
+  initViewToggle() {
+    if (!this.viewToggle || !this.results) return;
+    this.viewToggle.querySelectorAll("button[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => this.setView(btn.dataset.view));
+    });
+    this.setView(this.view, { remember: false });
+  }
+
+  /** Cards or list. A choice made here is remembered for the next visit. */
+  setView(view, { remember = true } = {}) {
+    this.view = view === "list" ? "list" : "cards";
+    this.results.dataset.view = this.view;
+    this.viewToggle.querySelectorAll("button[data-view]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.view === this.view));
+    });
+    if (remember) {
+      storeView(this.view);
+      this.writeUrl();
+    }
+  }
+
+  /** Phones: the chips start folded behind a "Categories" button. */
+  initCategoryToggle() {
+    if (!this.categoryToggle || !this.categoryWrap) return;
+    this.categoryToggle.hidden = false;
+    if (this.categoryLabel) this.categoryLabel.dataset.folded = "";
+    this.setCategoriesOpen(false);
+    this.categoryToggle.addEventListener("click", () => {
+      this.setCategoriesOpen(this.categoryToggle.getAttribute("aria-expanded") !== "true");
+    });
+  }
+
+  setCategoriesOpen(open) {
+    this.categoryToggle.setAttribute("aria-expanded", String(open));
+    this.categoryToggleIcon.textContent = open ? "−" : "+";
+    if (open) delete this.categoryWrap.dataset.collapsed;
+    else this.categoryWrap.dataset.collapsed = "";
   }
 
   /** Unique categories in the data, in the curated order; unknown ones last, A–Z. */
@@ -283,6 +338,10 @@ class DirectoryFilter {
       this.updateButtonState(button, this.activeFilters.has(category), categoryCounts.get(category) || 0);
     });
     this.updateCountryOptions(countryCounts, inAnyCountry);
+    if (this.categoryToggleCount) {
+      const n = this.activeFilters.size;
+      this.categoryToggleCount.textContent = n ? `· ${n} selected` : "";
+    }
 
     this.renderStatus({ parsed, searching, visible, exactHit, exactVisible });
     this.renderNotice({ parsed, searching, visible, hits, hiddenByFilters, exactHit, exactVisible });
@@ -436,9 +495,28 @@ class DirectoryFilter {
       country: this.country,
       categories: Array.from(this.activeFilters),
       sort: this.sort,
+      view: this.view,
     });
     if (qs === window.location.search) return;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs}${window.location.hash}`);
+  }
+}
+
+/** The visitor's saved Cards/List choice; storage can be unavailable (private mode, blocked). */
+function readStoredView() {
+  try {
+    const view = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    return view === "list" || view === "cards" ? view : "";
+  } catch {
+    return "";
+  }
+}
+
+function storeView(view) {
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+  } catch {
+    // Not saved; the URL still carries the view.
   }
 }
 
