@@ -1,0 +1,190 @@
+// Directory search logic tests. Run with: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const Q = require("../src/scripts/directory-query.js");
+
+const PLATFORMS = [
+	{
+		name: "Mastodon",
+		host: "joinmastodon.org",
+		description: "Decentralised microblogging.",
+	},
+	{
+		name: "Ørth",
+		host: "orth.example",
+		description: "A place for gardeners.",
+	},
+	{
+		name: "Tête-à-Tête",
+		host: "tete.example",
+		description: "Dating, slowly.",
+	},
+	{
+		name: "Lovoo",
+		host: "lovoo.com",
+		description: "Meet people nearby.",
+	},
+	{
+		name: "Masterclass Hub",
+		host: "mhub.example",
+		description: "Learn from masters.",
+	},
+	{
+		name: "Bump.Social",
+		host: "bump.example",
+		description: "Friends nearby.",
+	},
+	{
+		name: "Gardenly",
+		host: "app.gardenly.eu",
+		description: "Swap seeds with neighbours.",
+	},
+].map((p) => ({ ...p, idx: Q.indexPlatform(p) }));
+const INDEXED = PLATFORMS.map((p) => p.idx);
+const names = (q) =>
+	Q.search(INDEXED, Q.parseQuery(q)).map(
+		(h) => PLATFORMS[h.index].name
+	);
+const first = (q) => Q.search(INDEXED, Q.parseQuery(q))[0];
+
+test("normalize folds case, accents and Nordic letters", () => {
+	assert.equal(Q.normalize("  ØRTH "), "orth");
+	assert.equal(Q.normalize("Tête-à-Tête"), "tete a tete");
+	assert.equal(Q.normalize("Label Emmaüs"), "label emmaus");
+	assert.equal(Q.normalize(null), "");
+});
+
+test("normalizeLink adds a missing scheme and rejects non-websites", () => {
+	assert.equal(
+		Q.normalizeLink("lovoo.com"),
+		"https://lovoo.com/"
+	);
+	assert.equal(
+		Q.normalizeLink(" https://www.flashes.blue "),
+		"https://www.flashes.blue/"
+	);
+	assert.equal(
+		Q.normalizeLink("http://example.org/a?b=1"),
+		"http://example.org/a?b=1"
+	);
+	assert.equal(Q.normalizeLink("joris@breeze.social"), "");
+	assert.equal(
+		Q.normalizeLink("mailto:joris@breeze.social"),
+		""
+	);
+	assert.equal(Q.normalizeLink("not a url"), "");
+	assert.equal(Q.normalizeLink("localhost"), "");
+	assert.equal(Q.normalizeLink(""), "");
+	assert.equal(Q.normalizeLink("javascript:alert(1)"), "");
+});
+
+test("hostOf strips www and lowercases", () => {
+	assert.equal(
+		Q.hostOf("https://www.Lovoo.com/en/"),
+		"lovoo.com"
+	);
+	assert.equal(
+		Q.hostOf("togethervideoapp.com"),
+		"togethervideoapp.com"
+	);
+	assert.equal(Q.hostOf("joris@breeze.social"), "");
+});
+
+test("parseQuery tells a web address from words", () => {
+	assert.equal(Q.parseQuery("").kind, "empty");
+	assert.equal(Q.parseQuery("   ").kind, "empty");
+	assert.equal(Q.parseQuery("!!").kind, "empty");
+	assert.equal(Q.parseQuery("mastodon").kind, "words");
+	assert.equal(Q.parseQuery("social media").kind, "words");
+	const url = Q.parseQuery("https://www.lovoo.com/en/");
+	assert.equal(url.kind, "host");
+	assert.equal(url.host, "lovoo.com");
+	assert.equal(Q.parseQuery("lovoo.com").host, "lovoo.com");
+});
+
+test("finds names typed without accents", () => {
+	assert.deepEqual(names("orth"), ["Ørth"]);
+	assert.deepEqual(names("tete a tete"), ["Tête-à-Tête"]);
+	assert.equal(first("tete-a-tete").exact, true);
+});
+
+test("an exact name ranks first and is marked exact", () => {
+	const hits = Q.search(INDEXED, Q.parseQuery("mastodon"));
+	assert.equal(PLATFORMS[hits[0].index].name, "Mastodon");
+	assert.equal(hits[0].exact, true);
+});
+
+test("prefix matches beat description matches", () => {
+	// "mast" is a prefix of Mastodon and Masterclass; "masters" sits in a description.
+	assert.deepEqual(names("mast"), [
+		"Mastodon",
+		"Masterclass Hub",
+	]);
+	assert.deepEqual(names("masters"), ["Masterclass Hub"]);
+	assert.equal(first("mast").exact, false);
+});
+
+test("description words match from the start of a word only", () => {
+	assert.deepEqual(names("neighbours"), ["Gardenly"]);
+	assert.deepEqual(names("eighbours"), []);
+	assert.deepEqual(names("nearby friends"), [
+		"Bump.Social",
+	]);
+});
+
+test("a pasted URL finds the platform by its host", () => {
+	const hit = first("https://www.lovoo.com/en/");
+	assert.equal(PLATFORMS[hit.index].name, "Lovoo");
+	assert.equal(hit.exact, true);
+	// Subdomains of the same site count as the same platform.
+	assert.equal(
+		PLATFORMS[first("gardenly.eu").index].name,
+		"Gardenly"
+	);
+	assert.equal(first("gardenly.eu").exact, true);
+});
+
+test("a URL on another ending is a near match, not exact", () => {
+	const hit = first("lovoo.de");
+	assert.equal(PLATFORMS[hit.index].name, "Lovoo");
+	assert.equal(hit.exact, false);
+});
+
+test("a name that contains a dot still matches exactly", () => {
+	const hit = first("Bump.Social");
+	assert.equal(PLATFORMS[hit.index].name, "Bump.Social");
+	assert.equal(hit.exact, true);
+});
+
+test("an unknown platform returns nothing", () => {
+	assert.deepEqual(names("fooapp"), []);
+	assert.deepEqual(names("fooapp.io"), []);
+});
+
+test("an empty query keeps every platform in list order", () => {
+	assert.deepEqual(
+		Q.search(INDEXED, Q.parseQuery("")).map((h) => h.index),
+		PLATFORMS.map((_, i) => i)
+	);
+});
+
+test("URL state round-trips search and categories", () => {
+	const state = {
+		q: "tête à tête",
+		categories: ["Dating", "Social marketplace"],
+	};
+	const qs = Q.writeState(state);
+	assert.match(qs, /category=Dating,Social\+marketplace/);
+	assert.deepEqual(Q.readState(qs), state);
+	assert.equal(
+		Q.writeState({ q: "  ", categories: [] }),
+		""
+	);
+	assert.deepEqual(Q.readState(""), {
+		q: "",
+		categories: [],
+	});
+});

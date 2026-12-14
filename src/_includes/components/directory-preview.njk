@@ -28,14 +28,18 @@ randomly selected platforms from the directory #}
       >
             {# Name #}
             <h3 class="text-2xl md:mb-0 md:text-4xl font-normal text-dark">
-              <a
-            href="{{ platform.link }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:underline transition-fast break-all"
-          >
-                {{ platform.name }}
-              </a>
+              {% if platform.link %}
+                <a
+              href="{{ platform.link }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline transition-fast break-all"
+            >
+                  {{ platform.name }}
+                </a>
+              {% else %}
+                <span class="break-all">{{ platform.name }}</span>
+              {% endif %}
             </h3>
 
             {# Categories #}

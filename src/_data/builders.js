@@ -2,10 +2,34 @@ require("dotenv").config();
 const { Client } = require("@notionhq/client");
 const fs = require("fs");
 const path = require("path");
+const { normalizeLink, hostOf } = require("../scripts/directory-query.js");
 
 const CACHE_FILE = path.join(__dirname, "../../.cache/builders.json");
 
+/**
+ * Clean up fields for display and search. Runs on fresh and cached data alike.
+ * link: absolute URL or "" (values like "lovoo.com" otherwise render as relative links).
+ * host: "lovoo.com", for display and for matching a pasted URL.
+ */
+function prepareBuilder(builder) {
+  const link = normalizeLink(builder.link);
+  if (builder.link && !link) {
+    console.warn(`  → "${builder.name}": website value is not a usable URL; rendering without a link.`);
+  }
+  return {
+    ...builder,
+    name: String(builder.name || "").trim() || "Untitled",
+    link,
+    host: link ? hostOf(link) : "",
+  };
+}
+
 module.exports = async function () {
+  const builders = await loadBuilders();
+  return builders.map(prepareBuilder);
+};
+
+async function loadBuilders() {
   // Check if we have Notion credentials
   if (!process.env.NOTION_TOKEN || !process.env.NOTION_BUILDERS_DB_ID) {
     console.warn("Notion credentials not found, using cached platforms data if available.");
@@ -121,4 +145,4 @@ module.exports = async function () {
     console.error("No cached data available, returning empty platforms array.");
     return [];
   }
-};
+}

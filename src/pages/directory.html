@@ -51,25 +51,54 @@ permalink: /directory/index.html
     </div>
   </section>
 
-  {# Filters and Options #}
+  {# Search and filters (hidden until directory-filter.js runs; without JS every platform is listed) #}
   <section class="mt-xl">
 
-    {# Filters #}
-    <div class="w-full lg:w-2/3">
-      <p class="text-sm text-darker">Filter by category</p>
-      {% if builders and builders.length > 0 %}
+    {% if builders and builders.length > 0 %}
+      {# Search #}
+      <div id="directory-search-wrap" class="w-full lg:w-2/3" hidden>
+        <label for="directory-search" class="text-sm text-darker">Search by name, website or description</label>
+        <input
+          id="directory-search"
+          type="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          aria-describedby="directory-status"
+          placeholder="e.g. Mastodon or joinmastodon.org"
+          class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+        >
+      </div>
+
+      {# Category filters #}
+      <div class="w-full lg:w-2/3 mt-lg">
+        <p class="text-sm text-darker">Filter by category</p>
         <div class="mt-lg mb-lg" id="category-filters-wrapper">
           <div class="flex gap-xs flex-wrap" id="category-filters">
             {# Filters will be populated by JavaScript #}
           </div>
         </div>
-      {% endif %}
-    </div>
+      </div>
+    {% endif %}
 
   </section>
 
   <section class="mt-0 mb-xl">
     {% if builders and builders.length > 0 %}
+      {# Result status: what the current search/filters show #}
+      <div id="directory-status-bar" class="flex flex-wrap items-baseline gap-x-md gap-y-xs mb-md" hidden>
+        <p id="directory-status" class="text-lg text-dark" aria-live="polite"></p>
+        <button id="directory-clear" type="button" class="text-base text-dark underline hover:no-underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" hidden>Clear all</button>
+      </div>
+
+      {# Notice: shown when a search has no exact hit, or matches are hidden by category filters #}
+      <div id="directory-notice" class="bg-white border-2 border-dark rounded p-md lg:p-lg mb-md max-w-[60ch]" hidden>
+        <p id="directory-notice-title" class="text-xl text-dark"></p>
+        <p id="directory-notice-body" class="text-base text-dark mt-xs"></p>
+        <div id="directory-notice-actions" class="flex flex-wrap gap-sm mt-md"></div>
+      </div>
+
       {# Responsive masonry layout using CSS columns #}
       <div class="builders-masonry columns-1 md:columns-2 lg:columns-3 gap-xs" style="column-gap: 0.5rem;">
         {% for builder in builders %}
@@ -88,5 +117,6 @@ permalink: /directory/index.html
 
 {% block scripts %}
   <script src="/scripts/category-colors.js"></script>
+  <script src="/scripts/directory-query.js"></script>
   <script src="/scripts/directory-filter.js"></script>
 {% endblock %}
