@@ -101,6 +101,63 @@ permalink: /tools/index.html
 	</div>
 </section>
 
+<hr />
+
+{# Needs - tools the sector still needs. Thumbnails to be added. #}
+<section class="py-4xl">
+	<div class="container">
+		<h2 class="text-4xl mb-xl">Needs</h2>
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+			{# Need 1: Prototypes, Rebuild2 #}
+			{% set version = null %}
+			{% set title = "Prototypes, Rebuild2" %}
+			{%
+				set description = "Seven prototypes built in 48 hours at Rebuild2, exploring what AI could look like as a social experience rather than a personal one."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Prototypes, Rebuild2" %}
+			{%
+				set secondaryAction = { text: "Explore on GitHub", url:
+				"https://github.com/rebuild-digital/Rebuild-2-Prototypes" }
+			%}
+			{% set label = "" %}
+			{% include "components/tool-card.njk" %}
+			{# Need 2: Design Principles #}
+			{% set title = "Design Principles" %}
+			{%
+				set description = "Shared design principles for social platforms built to be good for humans and communities."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Design Principles" %}
+			{% set secondaryAction = null %} {% set label = "" %}
+			{% include "components/tool-card.njk" %}
+			{# Need 3: Economy #}
+			{% set title = "Economy" %}
+			{%
+				set description = "Key numbers on the European social platform economy: revenue, market concentration and economic outflows."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Economy" %}
+			{% set secondaryAction = { text: "See the data", url: "/data/" } %}
+			{% set label = "" %}
+			{% include "components/tool-card.njk" %}
+			{# Need 4: Investor Whitepaper #}
+			{% set title = "Investor Whitepaper" %}
+			{%
+				set description = "A first of its kind whitepaper outlining the investment opportunities and strategies for European social platforms."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Investor Whitepaper" %}
+			{% set secondaryAction = null %} {% set label = "" %}
+			{% include "components/tool-card.njk" %}
+			{# Need 5: Education #}
+			{% set title = "Education" %}
+			{%
+				set description = "Education materials for building and designing social platforms."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Education" %}
+			{% set secondaryAction = null %} {% set label = "" %}
+			{% include "components/tool-card.njk" %}
+		</div>
+	</div>
+</section>
+
 <div class="container mt-3xl pb-6xl">
 	<h2 class="text-4xl">
 		What tool do you wish existed?<br />
