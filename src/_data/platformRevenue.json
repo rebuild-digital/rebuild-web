@@ -1,0 +1,173 @@
+{
+	"years": ["2024", "2025", "2026"],
+	"totals": { "2024": 62.28, "2025": 70.15, "2026": 87.14 },
+	"groups": [
+		{
+			"name": "Sharing platforms",
+			"platforms": [
+				{
+					"name": "LinkedIn",
+					"origin": "US",
+					"eur": { "2024": 7.565, "2025": 4.536, "2026": 5.2 },
+					"note": "30% of global revenue"
+				},
+				{
+					"name": "Meta",
+					"origin": "US",
+					"eur": { "2024": 32.555, "2025": 40.286, "2026": 52.0 },
+					"note": "Europe revenue per 10-K filing; 2026 is Q1–Q2 actuals plus Q3–Q4 expected",
+					"source": "https://stockanalysis.com/stocks/meta/metrics/revenue-by-geography/"
+				},
+				{
+					"name": "TikTok",
+					"origin": "China",
+					"eur": { "2024": 5.355, "2025": 5.88, "2026": 8.4 },
+					"note": "40% growth expected in 2026"
+				},
+				{
+					"name": "Snap",
+					"origin": "US",
+					"eur": { "2024": 0.813, "2025": 0.949, "2026": 1.2 }
+				},
+				{
+					"name": "YouTube",
+					"origin": "US",
+					"eur": { "2024": 10.753, "2025": 12.6, "2026": 14.1 },
+					"note": "Estimated 25% of total YouTube revenue (ads and subscriptions)",
+					"source": "https://variety.com/2026/digital/news/youtube-2025-total-revenue-ads-subscriptions-alphabet-earnings-1236652260/"
+				},
+				{
+					"name": "X (Twitter)",
+					"origin": "US",
+					"eur": { "2024": 0.531, "2025": 0.609, "2026": 0.609 },
+					"note": "An estimated 25% of global revenue; the UK alone is 5.3% of the total",
+					"source": "https://fortune.com/2026/01/27/x-uk-twitter-financial-filings-revenue-decline-58-percent/"
+				},
+				{
+					"name": "Pinterest",
+					"origin": "US",
+					"eur": { "2024": 0.504, "2025": 0.651, "2026": 0.8 },
+					"note": "About 18% of global revenue per earnings",
+					"source": "https://s204.q4cdn.com/369458543/files/doc_earnings/2025/q4/"
+				},
+				{
+					"name": "Reddit",
+					"origin": "US",
+					"eur": { "2024": 0.201, "2025": 0.35, "2026": 0.6 },
+					"note": "Non-US revenue about 19% per 10-K",
+					"source": "https://bullfincher.io/companies/reddit/revenue-by-geography"
+				},
+				{
+					"name": "Dailymotion",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": null },
+					"note": "Reported €180m in 2024, but together with other Canal+ platforms"
+				},
+				{
+					"name": "Telegram",
+					"origin": "UAE",
+					"eur": { "2024": null, "2025": null, "2026": null },
+					"note": "No European revenue breakdown available",
+					"source": "https://finance.yahoo.com/news/telegram-revenue-surges-65-870m-160000131.html"
+				},
+				{
+					"name": "BeReal",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": 0.03 },
+					"note": "50% of global revenue expected from Europe; 30% growth in 2026"
+				},
+				{
+					"name": "Amo",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": null }
+				}
+			]
+		},
+		{
+			"name": "Dating platforms",
+			"platforms": [
+				{
+					"name": "Match Group",
+					"origin": "US",
+					"eur": { "2024": 0.827, "2025": 0.82, "2026": 0.82 },
+					"note": "About 28% of global revenue per geographic breakdown",
+					"source": "https://stockanalysis.com/stocks/mtch/metrics/revenue-by-geography/"
+				},
+				{
+					"name": "Bumble",
+					"origin": "US",
+					"eur": { "2024": 0.256, "2025": 0.228, "2026": 0.228 },
+					"note": "About 28% of global revenue per 10-K filing",
+					"source": "https://www.sec.gov/Archives/edgar/data/1830043/000095017025030151/bmbl-20241231.htm"
+				},
+				{
+					"name": "Grindr",
+					"origin": "US",
+					"eur": { "2024": 0.071, "2025": 0.087, "2026": 0.087 },
+					"note": "About 24% of global revenue per Statista",
+					"source": "https://www.statista.com/statistics/1412124/grindr-regional-revenue/"
+				}
+			]
+		},
+		{
+			"name": "Local",
+			"platforms": [
+				{
+					"name": "Nextdoor",
+					"origin": "US",
+					"eur": { "2024": 0.009, "2025": null, "2026": null },
+					"note": "About 4.3% international revenue",
+					"source": "https://s28.q4cdn.com/517578190/files/doc_financials/2024/q4/Nextdoor-Q4-24-Shareholder-Letter-FINAL.pdf"
+				},
+				{
+					"name": "Nebenan",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": 0.01 }
+				}
+			]
+		},
+		{
+			"name": "Marketplaces",
+			"platforms": [
+				{
+					"name": "Vinted",
+					"origin": "Europe",
+					"eur": { "2024": 0.787, "2025": 0.907, "2026": 0.907 },
+					"note": "Revenue €813.4m (2024), over €1b (2025); about 90% European",
+					"source": "https://company.vinted.com/newsroom/Vinted-delivers-strong-profitable-growth-while-investing"
+				},
+				{
+					"name": "Wallapop",
+					"origin": "Europe",
+					"eur": { "2024": 0.1, "2025": 0.1, "2026": 0.1 },
+					"note": "About 100% European (Spain-focused)",
+					"source": "https://aimgroup.com/2025/09/11/wallapop-2024-moving-closer-to-breakeven/"
+				},
+				{
+					"name": "Depop",
+					"origin": "Europe",
+					"eur": { "2024": 0.024, "2025": 0.03, "2026": 0.03 },
+					"note": "An estimated 35% non-US GMS from Etsy 10-K",
+					"source": "https://www.sec.gov/Archives/edgar/data/1370637/000137063725000017/etsy-20241231.htm"
+				},
+				{
+					"name": "Leboncoin (Adevinta)",
+					"origin": "Europe",
+					"eur": { "2024": 1.933, "2025": 2.12, "2026": 2.12 },
+					"note": "Adevinta group; about 95% European revenue",
+					"source": "https://adevinta.com/press-releases/"
+				},
+				{
+					"name": "Xing",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": null }
+				},
+				{
+					"name": "Vend",
+					"origin": "Europe",
+					"eur": { "2024": null, "2025": null, "2026": null }
+				}
+			]
+		}
+	]
+}

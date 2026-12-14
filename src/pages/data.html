@@ -29,11 +29,15 @@ featured_image: /assets/images/thumbnail_platformeconomy.png
 
 <hr aria-hidden="true" />
 
-{# Hero stat — revenue from Google Sheet #}
+{% set rev = platformRevenue | revenueTable %}
+{% set latest = rev.latest %}
+{% set previous = rev.previous %}
+
+{# Hero stat — total European revenue, latest year #}
 <section class="py-4xl md:py-5xl" aria-label="Annual European social platform revenue">
   <div>
-    <p class="text-8xl md:text-9xl font-normal leading-none" style="font-size: clamp(6rem, 12vw, 12rem);" data-animate-number="€{{ espea.revenue | default(85) }}b">€{{ espea.revenue | default(85) }}b</p>
-    <p class="text-xl md:text-2xl text-darker mt-md max-w-[480px]">Annual social platform revenue generated in Europe.</p>
+    <p class="text-8xl md:text-9xl font-normal leading-none" style="font-size: clamp(6rem, 12vw, 12rem);" data-animate-number="{{ rev.total[latest] | eur }}">{{ rev.total[latest] | eur }}</p>
+    <p class="text-xl md:text-2xl text-darker mt-md max-w-[480px]">Social platform revenue generated in Europe in {{ latest }}, up {{ rev.growth | round }}% from {{ rev.total[previous] | eur }} in {{ previous }}.</p>
   </div>
 </section>
 
@@ -45,14 +49,14 @@ featured_image: /assets/images/thumbnail_platformeconomy.png
 
     {# Stat: European share #}
     <div>
-      <p class="font-normal leading-none" style="font-size: clamp(4.5rem, 10vw, 8rem);" data-animate-number="{{ espea.europeanShare | default(5) }}%">{{ espea.europeanShare | default(5) }}%</p>
-      <p class="text-lg text-darker mt-md">Revenue share that stays with European companies. The other {{ 100 - espea.europeanShare | default(5) }}% flows to other continents.</p>
+      <p class="font-normal leading-none" style="font-size: clamp(4.5rem, 10vw, 8rem);" data-animate-number="{{ rev.europeanShare | percent }}">{{ rev.europeanShare | percent }}</p>
+      <p class="text-lg text-darker mt-md">Revenue share that stays with European companies. The other {{ rev.nonEuropean[latest] | eur }} flows to companies headquartered outside Europe.</p>
     </div>
 
-    {# Stat: Meta share #}
+    {# Stat: largest company's share #}
     <div>
-      <p class="font-normal leading-none" style="font-size: clamp(4.5rem, 10vw, 8rem);" data-animate-number="{{ espea.metaShare | default(55) }}%">{{ espea.metaShare | default(55) }}%</p>
-      <p class="text-lg text-darker mt-md">Share of European social platform revenue captured by a single non-European company.</p>
+      <p class="font-normal leading-none" style="font-size: clamp(4.5rem, 10vw, 8rem);" data-animate-number="{{ rev.leader.share | percent }}">{{ rev.leader.share | percent }}</p>
+      <p class="text-lg text-darker mt-md">Share of European social platform revenue captured by a single non-European company, {{ rev.leader.name }}.</p>
     </div>
 
     {# Stat: Jobs #}
@@ -66,11 +70,114 @@ featured_image: /assets/images/thumbnail_platformeconomy.png
 
 <hr aria-hidden="true" />
 
+{# Revenue by platform — same border language as the progress board #}
+{% set cell = "px-xs md:px-sm py-sm" %}
+{% set num = cell + " text-right whitespace-nowrap align-top" %}
+{% set badgeClass = "inline-block rounded-full text-dark text-sm px-3 py-[6px]" %}
+{% set cols = rev.years.length + 3 %}
+<section class="py-4xl md:py-5xl" aria-labelledby="by-platform">
+  <div class="mb-2xl space-y-sm">
+    <h2 id="by-platform" class="text-4xl md:text-5xl font-normal text-dark">Revenue by platform</h2>
+    <p class="text-lg md:text-xl text-dark max-w-[55ch]">What each platform earns in Europe, in euros, largest first. European companies are marked green.</p>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-2 border-dark bg-white text-dark text-sm md:text-base">
+      <caption class="sr-only">European revenue per social platform, {{ rev.years | first }}–{{ latest }}, in euros</caption>
+      <thead>
+        <tr class="text-left text-sm text-darker">
+          <th scope="col" class="{{ cell }} font-normal">Platform</th>
+          <th scope="col" class="{{ cell }} font-normal hidden md:table-cell">Origin</th>
+          {% for year in rev.years %}
+            <th scope="col" class="{{ num }} font-normal{% if year == latest %} text-dark{% endif %}">{{ year }}</th>
+          {% endfor %}
+          <th scope="col" class="{{ cell }} font-normal hidden lg:table-cell w-[220px]">Share of {{ latest }}</th>
+        </tr>
+      </thead>
+
+      {% for group in rev.groups %}
+        <tbody class="border-t-2 border-dark">
+          <tr class="bg-light">
+            <th scope="rowgroup" colspan="{{ cols }}" class="{{ cell }} py-xs text-left text-sm font-normal text-darker">{{ group.name }}</th>
+          </tr>
+          {% for p in group.platforms %}
+            <tr class="border-t border-lighter">
+              <th scope="row" class="{{ cell }} text-left font-normal align-top">
+                <span class="block text-base md:text-lg leading-tight">{{ p.name }}</span>
+                <span class="md:hidden block text-xs mt-xxs {{ 'text-green-shade' if p.european else 'text-darker' }}">{{ p.origin }}</span>
+                {% if p.note %}
+                  <span class="hidden md:block text-xs text-darker mt-xxs max-w-[52ch]">
+                    {{ p.note }}{% if p.source %} · <a href="{{ p.source }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-dark">Source</a>{% endif %}
+                  </span>
+                {% endif %}
+              </th>
+              <td class="{{ cell }} align-top hidden md:table-cell">
+                <span class="{{ badgeClass }} {{ 'bg-green-tint' if p.european else 'bg-lighter' }}">{{ p.origin }}</span>
+              </td>
+              {% for year in rev.years %}
+                <td class="{{ num }}{% if year != latest %} text-darker{% endif %}">{{ p.eur[year] | eur }}</td>
+              {% endfor %}
+              <td class="{{ cell }} align-top hidden lg:table-cell">
+                {% if p.share is number %}
+                  <div class="flex items-center gap-xs">
+                    <div class="flex-1 h-2 bg-light" aria-hidden="true">
+                      <div class="h-full {{ 'bg-green' if p.european else 'bg-dark' }}" style="width: {{ p.share }}%;"></div>
+                    </div>
+                    <span class="w-14 text-right text-sm">{{ p.share | percent }}</span>
+                  </div>
+                {% else %}
+                  <span class="block text-right text-darker">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          <tr class="border-t border-dark">
+            <th scope="row" class="{{ cell }} text-left font-normal text-sm text-darker">Subtotal</th>
+            <td class="hidden md:table-cell"></td>
+            {% for year in rev.years %}
+              <td class="{{ num }} text-sm{% if year != latest %} text-darker{% endif %}">{{ group.subtotal[year] | eur }}</td>
+            {% endfor %}
+            <td class="hidden lg:table-cell"></td>
+          </tr>
+        </tbody>
+      {% endfor %}
+
+      <tfoot class="border-t-2 border-dark bg-blonde-light">
+        {% set totals = [
+          { label: "All platforms", values: rev.total, strong: true },
+          { label: "Hereof European companies", values: rev.european, european: true },
+          { label: "Hereof non-European companies", values: rev.nonEuropean }
+        ] %}
+        {% for row in totals %}
+          <tr{% if not loop.first %} class="border-t border-lighter"{% endif %}>
+            <th scope="row" class="{{ cell }} text-left font-normal {{ 'text-sm md:text-xl' if row.strong else 'text-sm' }}">{{ row.label }}</th>
+            <td class="hidden md:table-cell"></td>
+            {% for year in rev.years %}
+              <td class="{{ num }} {{ 'text-sm md:text-xl' if row.strong else 'text-sm' }}{% if year != latest %} text-darker{% endif %}">{{ row.values[year] | eur }}</td>
+            {% endfor %}
+            <td class="{{ cell }} hidden lg:table-cell">
+              {% set share = row.values[latest] / rev.total[latest] * 100 %}
+              <div class="flex items-center gap-xs">
+                <div class="flex-1 h-2 bg-light" aria-hidden="true">
+                  <div class="h-full {{ 'bg-green' if row.european else 'bg-dark' }}" style="width: {{ share }}%;"></div>
+                </div>
+                <span class="w-14 text-right text-sm">{{ share | percent }}</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<hr aria-hidden="true" />
+
 {# Sources & assumptions #}
 <section class="py-4xl pb-6xl" id="sources">
   <h2 class="text-2xl md:text-3xl font-normal mb-xl">Notes and assumptions</h2>
   <div class="rich-text text-sm text-darker max-w-[720px] leading-relaxed">
-    <p>Hereof non-European company revenue. Percentage of non-European company revenue. All revenue figures are in USD billions (B). EUR conversion: 2024 rate = 0.85, 2025 rate = 0.84. Figures represent European revenue only, not global revenue. Some figures are estimates based on regional revenue percentages from company filings. Data sourced from latest available company earnings reports, SEC filings, and financial data providers.</p>
+    <p>All figures are European revenue in euros, not global revenue. They are converted from US dollars at 0.85 (2024), 0.84 (2025) and 0.86 (2026). Some figures are estimates based on regional revenue shares in company filings, and {{ latest }} includes expected figures where full-year results are not yet reported. Totals are the source sheet's own, summed before rounding; the largest group's subtotal absorbs the small rounding difference so the groups add up. A dash means no European figure is available. Data sourced from company earnings reports, SEC filings and financial data providers.</p>
     <p class="mt-lg pt-lg border-t border-lighter text-xs text-muted">This analysis is a living draft by <a href="/" class="underline hover:text-dark">Rebuild</a>.</p>
     <p class="text-xs text-muted">Corrections and contributions are welcome — <a href="mailto:data@rebuild.net" class="underline hover:text-dark">data@rebuild.net</a>.</p>
   </div>
