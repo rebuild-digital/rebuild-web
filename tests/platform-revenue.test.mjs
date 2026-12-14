@@ -17,6 +17,20 @@ test("totals are the sheet's own TOTAL row", () => {
 	}
 });
 
+test("group subtotals add up to the sheet total", () => {
+	const t = buildRevenueTable(data);
+	for (const y of t.years) {
+		const groups = t.groups.reduce((acc, g) => acc + g.subtotal[y], 0);
+		assert.equal(Math.round(groups * 1000) / 1000, t.total[y]);
+	}
+	// Smaller groups stay the exact sum of their rows
+	const marketplaces = t.groups.find((g) => g.name === "Marketplaces");
+	assert.equal(marketplaces.subtotal["2026"], 3.157);
+	assert.equal(formatEur(t.groups[0].subtotal["2026"]), "€82.8b");
+	// No local platform has a 2025 figure: a dash, not €0m
+	assert.equal(t.groups.find((g) => g.name === "Local").subtotal["2025"], null);
+});
+
 test("platforms are sorted by latest revenue, missing figures last", () => {
 	const sharing = buildRevenueTable(data).groups[0].platforms.map((p) => p.name);
 	assert.deepEqual(sharing.slice(0, 3), ["Meta", "YouTube", "TikTok"]);
