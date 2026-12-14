@@ -129,7 +129,11 @@ permalink: /tools/index.html
 				set description = "Shared design principles for social platforms built to be good for humans and communities."
 			%}
 			{% set thumbnail = null %} {% set thumbnailAlt = "Design Principles" %}
-			{% set secondaryAction = null %} {% set label = "" %}
+			{%
+				set secondaryAction = { text: "Explore the canvas", url:
+				"https://under-over-through.co/rebuild-canvas" }
+			%}
+			{% set label = "" %}
 			{% include "components/tool-card.njk" %}
 			{# Need 3: Economy #}
 			{% set title = "Economy" %}
