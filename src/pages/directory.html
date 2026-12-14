@@ -14,6 +14,10 @@ permalink: /directory/index.html
       {# Title and Tooltip #}
       <div class="flex-col lg:w-1/2">
         <h1 class="font-normal mb-sm lg:mb-0 text-4xl md:text-5xl lg:text-7xl">{{ title }}</h1>
+        {% if builders and builders.length > 0 %}
+          {% set knownCountries = builders | distinctValues("country") | reject("equalto", "Unknown") %}
+          <p class="text-lg text-dark mt-sm">{{ builders.length }} platforms across {{ knownCountries | length }} countries</p>
+        {% endif %}
 
         {# Tooltip #}
         <div class="relative mt-md">
@@ -55,20 +59,29 @@ permalink: /directory/index.html
   <section class="mt-xl">
 
     {% if builders and builders.length > 0 %}
-      {# Search #}
-      <div id="directory-search-wrap" class="w-full lg:w-2/3" hidden>
-        <label for="directory-search" class="text-sm text-darker">Search by name, website or description</label>
-        <input
-          id="directory-search"
-          type="search"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          enterkeyhint="search"
-          aria-describedby="directory-status"
-          placeholder="e.g. Mastodon or joinmastodon.org"
-          class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-        >
+      {# Search and country, side by side from md up #}
+      <div class="flex flex-col md:flex-row gap-md w-full lg:w-2/3">
+        <div id="directory-search-wrap" class="flex-1" hidden>
+          <label for="directory-search" class="text-sm text-darker">Search by name, website or description</label>
+          <input
+            id="directory-search"
+            type="search"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            aria-describedby="directory-status"
+            placeholder="e.g. Mastodon or joinmastodon.org"
+            class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+        </div>
+        <div id="directory-country-wrap" class="md:w-72" hidden>
+          <label for="directory-country" class="text-sm text-darker">Country</label>
+          <select
+            id="directory-country"
+            class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          ></select>
+        </div>
       </div>
 
       {# Category filters #}

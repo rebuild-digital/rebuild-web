@@ -457,6 +457,16 @@
     @apply text-lg leading-none;
   }
 
+  /* How many platforms this filter would show, given the other filters */
+  .filter-count {
+    @apply text-xs tabular-nums opacity-70;
+  }
+
+  /* A filter that would show nothing right now: dimmed, but still clickable */
+  .filter-button-empty {
+    @apply opacity-40;
+  }
+
   /* Rich Text Component - Keep this as a semantic wrapper for markdown content */
   .rich-text {
     line-height: 1.7;

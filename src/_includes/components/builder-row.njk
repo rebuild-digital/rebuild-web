@@ -7,6 +7,7 @@ Builder object with name, link, category, country, description, tags, etc. #}
   data-categories="{% if builder.category %}{{ builder.category | join(',') }}{% endif %}"
   data-builder-name="{{ builder.name }}"
   data-host="{{ builder.host }}"
+  data-countries="{% if builder.country %}{{ builder.country | join('|') }}{% endif %}"
 >
   <div class="builder-row-header">
     {# Name #}
