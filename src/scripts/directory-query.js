@@ -365,7 +365,8 @@
 			params.set("category", state.categories.join(","));
 		if (state.sort && state.sort !== "shuffled")
 			params.set("sort", state.sort);
-		if (state.view === "list") params.set("view", "list");
+		if (VIEW_MODES.includes(state.view))
+			params.set("view", state.view);
 		const out = params.toString().replace(/%2C/g, ",");
 		return out ? `?${out}` : "";
 	}

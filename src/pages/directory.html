@@ -3,43 +3,22 @@ layout: layouts/base.njk
 title: Directory
 description: We are mapping all the social platforms in Europe. This directory is growing every day based on input from people all around Europe. It is a collective piece of work. The platforms mapped are here because someone told us about their existence or directed us to a list, where they were mentioned. All are mapped as precisely as possible based on publicly available information. Is there a platform we should know about, or some information that should be adjusted? Let us know.
 permalink: /directory/index.html
+# Less space under the fixed header (88px) than the site's pt-48, so the list starts above the fold
+mainPaddingTop: pt-32
 ---
 
 <div class="mb-3xl">
 
-  {# Directory Header #}
-  <section class="md:pt-xl mb-lg lg:mb-4xl">
-    <div class="flex flex-col lg:flex-row gap-md">
+  {# Directory Header: count, title and CTAs kept tight so the list starts above the fold #}
+  <section class="md:pt-lg mb-md lg:mb-lg">
+    <div class="flex flex-col lg:flex-row lg:items-end gap-md">
 
-      {# Title and Tooltip #}
-      <div class="flex-col lg:w-1/2">
-        <h1 class="font-normal mb-sm lg:mb-0 text-4xl md:text-5xl lg:text-7xl">{{ title }}</h1>
+      <div class="lg:w-1/2">
         {% if builders and builders.length > 0 %}
           {% set knownCountries = builders | distinctValues("country") | reject("equalto", "Unknown") %}
-          <p class="text-lg text-dark mt-sm">{{ builders.length }} platforms across {{ knownCountries | length }} countries</p>
+          <p class="text-sm md:text-base uppercase tracking-wide text-dark mb-xs"><span class="underline underline-offset-4">{{ builders.length }} platforms</span> across {{ knownCountries | length }} countries</p>
         {% endif %}
-
-        {# Tooltip #}
-        <div class="relative mt-md">
-
-          {# Tooltip Trigger #}
-          <button id="info-tooltip-trigger" class="inline-flex items-center gap-xs text-lg text-dark hover:underline cursor-pointer" aria-label="Show more information" aria-expanded="false" aria-controls="info-tooltip">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" stroke-width="2"/>
-              <path d="M12 16v-4M12 8h.01" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span>What is this?</span>
-          </button>
-
-          {# Tooltip Content #}
-          <div id="info-tooltip" class="hidden absolute top-full left-0 mt-xs z-10 bg-light border-2 border-dark p-md">
-            <div class="flex lg:w-[55ch] flex-col gap-md text-lg leading-tight text-dark">
-              <p>We are mapping all the social platforms in Europe. Our directory is growing  based on input from people all around Europe. It is a collective piece of work. The platforms mapped are here because someone told us about their existence or directed us to a list, where they were mentioned. All are mapped as precisely as possible based on publicly available information.</p>
-              <p>Is there a platform we should know about, or some information that should be adjusted? Let us know</p>
-            </div>
-          </div>
-        </div>
-
+        <h1 class="font-normal text-4xl md:text-5xl lg:text-7xl">{{ title }}</h1>
       </div>
 
       {# CTAs #}
@@ -56,13 +35,13 @@ permalink: /directory/index.html
   </section>
 
   {# Search and filters (hidden until directory-filter.js runs; without JS every platform is listed) #}
-  <section class="mt-xl">
+  <section>
 
     {% if builders and builders.length > 0 %}
       {# Search and country, side by side from md up #}
-      <div class="flex flex-col md:flex-row gap-md w-full xl:w-5/6">
+      <div class="flex flex-col md:flex-row gap-sm md:gap-md w-full xl:w-5/6">
         <div id="directory-search-wrap" class="flex-1" hidden>
-          <label for="directory-search" class="text-sm text-darker">Search by name, website or description</label>
+          <label for="directory-search" class="text-sm text-darker max-md:sr-only">Search by name, website or description</label>
           <input
             id="directory-search"
             type="search"
@@ -71,18 +50,18 @@ permalink: /directory/index.html
             spellcheck="false"
             enterkeyhint="search"
             aria-describedby="directory-status"
-            placeholder="e.g. Mastodon or joinmastodon.org"
-            class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            placeholder="e.g. Questo or questoapp.com"
+            class="md:mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-base md:text-lg text-dark placeholder:text-darker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           >
         </div>
-        <div id="directory-country-wrap" class="md:w-64" hidden>
-          <label for="directory-country" class="text-sm text-darker">Country</label>
+        <div id="directory-country-wrap" class="md:w-72" hidden>
+          <label for="directory-country" class="text-sm text-darker max-md:sr-only">Country</label>
           <select
             id="directory-country"
-            class="mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            class="md:mt-xs block w-full bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           ></select>
         </div>
-        <div id="directory-sort-wrap" class="md:w-52" hidden>
+        <div id="directory-sort-wrap" class="md:w-52 max-md:hidden" hidden>
           <label for="directory-sort" class="text-sm text-darker">Sort</label>
           <select
             id="directory-sort"
@@ -98,7 +77,7 @@ permalink: /directory/index.html
       </div>
 
       {# Category filters #}
-      <div class="w-full lg:w-2/3 mt-lg">
+      <div class="w-full mt-sm md:mt-md">
         <p id="category-filters-label" class="text-sm text-darker">Filter by category</p>
         {# On phones the chips fold away behind this button (directory-filter.js shows it) #}
         <button
@@ -106,13 +85,13 @@ permalink: /directory/index.html
           type="button"
           aria-expanded="false"
           aria-controls="category-filters-wrapper"
-          class="md:hidden w-full mb-lg flex justify-between items-center bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          class="md:hidden w-full mb-md flex justify-between items-center bg-white border-2 border-dark rounded px-md py-sm text-lg text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           hidden
         >
           <span>Categories <span id="category-toggle-count" class="text-darker"></span></span>
           <span id="category-toggle-icon" aria-hidden="true">+</span>
         </button>
-        <div class="md:mt-lg mb-lg" id="category-filters-wrapper">
+        <div class="md:mt-xs mb-md" id="category-filters-wrapper">
           <div class="flex gap-xs flex-wrap" id="category-filters">
             {# Filters will be populated by JavaScript #}
           </div>
@@ -126,7 +105,7 @@ permalink: /directory/index.html
     {% if builders and builders.length > 0 %}
       {# Result status: what the current search/filters show #}
       <div id="directory-status-bar" class="flex flex-wrap items-baseline gap-x-md gap-y-xs mb-md" hidden>
-        <p id="directory-status" class="text-lg text-dark" aria-live="polite"></p>
+        <p id="directory-status" class="text-base md:text-lg text-dark" aria-live="polite"></p>
         <button id="directory-clear" type="button" class="text-base text-dark underline hover:no-underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" hidden>Clear all</button>
         {# Cards | List #}
         <div id="directory-view" role="group" aria-label="View" class="view-toggle ml-auto">

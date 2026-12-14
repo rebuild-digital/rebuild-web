@@ -202,9 +202,13 @@ test("URL state round-trips search, country, categories and sort", () => {
 		""
 	);
 	assert.equal(Q.readState("?sort=bogus").sort, "shuffled");
-	// Cards is the default view and stays out of the URL; an unknown view is ignored
-	// (so a saved preference can still apply).
-	assert.equal(Q.writeState({ q: "", view: "cards" }), "");
+	// The caller leaves out the device's default view; an unknown view is ignored
+	// (so a saved preference or the device default can still apply).
+	assert.equal(Q.writeState({ q: "", view: "" }), "");
+	assert.equal(
+		Q.writeState({ q: "", view: "cards" }),
+		"?view=cards"
+	);
 	assert.equal(Q.readState("?view=cards").view, "cards");
 	assert.equal(Q.readState("?view=grid").view, "");
 });
