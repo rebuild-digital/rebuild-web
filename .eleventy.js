@@ -3,6 +3,7 @@ const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const rss = require("@11ty/eleventy-plugin-rss");
 const { getMultipleCategoryColors } = require("./src/scripts/category-colors.js");
 const { parseProgressItems } = require("./lib/progress-items.js");
+const { buildRevenueTable, formatEur, formatPercent } = require("./lib/platform-revenue.js");
 
 module.exports = async function (eleventyConfig) {
 	// Plugins
@@ -106,6 +107,11 @@ module.exports = async function (eleventyConfig) {
 
 	// Validates progress board content; a bad item fails the build
 	eleventyConfig.addFilter("progressItems", parseProgressItems);
+
+	// /data page: revenue table model and number formats; bad data fails the build
+	eleventyConfig.addFilter("revenueTable", buildRevenueTable);
+	eleventyConfig.addFilter("eur", formatEur);
+	eleventyConfig.addFilter("percent", formatPercent);
 
 	// Image shortcode using Eleventy Image
 	eleventyConfig.addShortcode(
