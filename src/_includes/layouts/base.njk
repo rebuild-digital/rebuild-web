@@ -79,7 +79,7 @@
       {{ content | safe }}
     {% else %}
       {# Other pages: content inside constrained main wrapper #}
-      <main id="main-content" tabindex="-1" class="lg:max-w-[1400px] mx-auto px-md pt-48">
+      <main id="main-content" tabindex="-1" class="lg:max-w-[1400px] mx-auto px-md {{ mainPaddingTop or 'pt-48' }}">
         {{ content | safe }}
       </main>
     {% endif %}

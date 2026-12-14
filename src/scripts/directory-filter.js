@@ -96,7 +96,9 @@ class DirectoryFilter {
     const state = this.Q.readState(window.location.search);
     this.query = state.q;
     this.sort = state.sort;
-    this.view = state.view || readStoredView() || "cards";
+    // Phones start in the compact list, larger screens in cards; a saved choice or the URL wins.
+    this.defaultView = window.matchMedia("(max-width: 767px)").matches ? "list" : "cards";
+    this.view = state.view || readStoredView() || this.defaultView;
     if (this.countries.includes(state.country)) this.country = state.country;
     state.categories.filter((c) => this.categories.includes(c)).forEach((c) => this.activeFilters.add(c));
 
@@ -495,7 +497,9 @@ class DirectoryFilter {
       country: this.country,
       categories: Array.from(this.activeFilters),
       sort: this.sort,
-      view: this.view,
+      // Only when it differs from this device's default, so a link shared from a phone
+      // still opens in cards on a desktop.
+      view: this.view === this.defaultView ? "" : this.view,
     });
     if (qs === window.location.search) return;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs}${window.location.hash}`);
@@ -548,47 +552,11 @@ function button(label, variant, onClick) {
   return el;
 }
 
-/**
- * Info tooltip toggle functionality
- */
-function initInfoTooltip() {
-  const trigger = document.getElementById("info-tooltip-trigger");
-  const tooltip = document.getElementById("info-tooltip");
-
-  if (!trigger || !tooltip) return;
-
-  // Toggle tooltip on click
-  trigger.addEventListener("click", (e) => {
-    e.stopPropagation();
-    tooltip.classList.toggle("hidden");
-    trigger.setAttribute("aria-expanded", !tooltip.classList.contains("hidden"));
-  });
-
-  // Close tooltip when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!tooltip.contains(e.target) && !trigger.contains(e.target)) {
-      tooltip.classList.add("hidden");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  // Close on escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !tooltip.classList.contains("hidden")) {
-      tooltip.classList.add("hidden");
-      trigger.setAttribute("aria-expanded", "false");
-      trigger.focus();
-    }
-  });
-}
-
 // Initialize when DOM is ready
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     new DirectoryFilter();
-    initInfoTooltip();
   });
 } else {
   new DirectoryFilter();
-  initInfoTooltip();
 }
