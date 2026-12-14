@@ -16,7 +16,6 @@ permalink: /tools/index.html
 	<div class="container">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
 			{# Tool 1: Social Design Framework #}
-			{% set version = "v1.0" %}
 			{%
 				set title = "Social
 				Design Framework"
@@ -26,7 +25,7 @@ permalink: /tools/index.html
 			%}
 			{%
 				set thumbnail =
-				"/assets/images/frameworks/new-sdf-thumbnail.png"
+				"/assets/images/frameworks/social-design-framework.webp"
 			%}
 			{%
 				set thumbnailAlt = "Social
@@ -37,12 +36,22 @@ permalink: /tools/index.html
 				"https://socialdesignframework.eu/" }
 			%}
 			{% set label = "" %}
+			{% set primaryAction = null %}
 			{%
 				include
 				"components/tool-card.njk"
 			%}
+			{# Tool: Social Needs Map #}
+			{% set title = "Social Needs Map" %}
+			{%
+				set description = "Built during Rebuild1, the Social Needs Map lays out the needs people have of social platforms, from trust and belonging to civic agency, so platforms can identify and prioritise the needs they address."
+			%}
+			{% set thumbnail = "/assets/images/frameworks/social-needs-map.webp" %}
+			{% set thumbnailAlt = "Social Needs Map" %}
+			{% set secondaryAction = null %} {% set label = "" %}
+			{% set primaryAction = { text: "Download PDF", url: "/downloads/frameworks/social-needs-map.pdf" } %}
+			{% include "components/tool-card.njk" %}
 			{# Tool 3: Social Platform Taxonomy #}
-			{% set version = "v0.8" %}
 			{% set title = "Social Platform Taxonomy" %}
 			{%
 				set description = "Social platforms take
@@ -51,19 +60,19 @@ permalink: /tools/index.html
 			%}
 			{%
 				set thumbnail =
-				"/assets/images/frameworks/social-platform-taxonomy.png"
+				"/assets/images/frameworks/social-platform-taxonomy.webp"
 			%}
 			{%
 				set thumbnailAlt = "Social
 				Platform Taxonomy"
 			%}
 			{% set secondaryAction = null %} {% set label = "" %}
+			{% set primaryAction = { text: "Download PDF", url: "/downloads/frameworks/social-platform-taxonomy.pdf" } %}
 			{%
 				include
 				"components/tool-card.njk"
 			%}
 			{# Tool 2: Social Platform Models #}
-			{% set version = "v0.8" %}
 			{% set title = "Social Platform Models" %}
 			{%
 				set description = "Rebuilding Europe's social
@@ -72,18 +81,19 @@ permalink: /tools/index.html
 			%}
 			{%
 				set thumbnail =
-				"/assets/images/frameworks/social-platform-models.png"
+				"/assets/images/frameworks/social-platform-models.webp"
 			%}
 			{%
 				set thumbnailAlt = "Social
 				Platform Models"
 			%}
 			{% set secondaryAction = null %} {% set label = "" %}
+			{% set primaryAction = { text: "Download PDF", url: "/downloads/frameworks/social-platform-models.pdf" } %}
 			{%
 				include
 				"components/tool-card.njk"
 			%}
-			{# Tool 4: Social Scale #} {% set version = "v0.8" %}
+			{# Tool 4: Social Scale #}
 			{%
 				set
 				title = "Social Scale"
@@ -93,9 +103,83 @@ permalink: /tools/index.html
 				all across the scale. From the most intimate relationships in our lives to the infrastructure
 				our continent rests upon."
 			%}
-			{% set thumbnail = "/assets/images/frameworks/social-scale.png" %}
+			{% set thumbnail = "/assets/images/frameworks/social-scale.webp" %}
 			{% set thumbnailAlt = "Social Scale" %}
 			{% set secondaryAction = null %} {% set label = "" %}
+			{% set primaryAction = { text: "Download PDF", url: "/downloads/frameworks/social-scale.pdf" } %}
+			{% include "components/tool-card.njk" %}
+		</div>
+	</div>
+</section>
+
+<hr />
+
+{# Needs - tools the sector still needs. Whitepaper thumbnail to be added. #}
+<section class="py-4xl">
+	<div class="container">
+		<h2 class="text-4xl mb-xl">Needs</h2>
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+			{# Need 1: Prototypes, Part 1 (Rebuild1) #}
+			{% set title = "Prototypes, Part 1" %}
+			{%
+				set description = "The public prototypes built in 48 hours at Rebuild1 in Copenhagen, open for anyone to explore and build on."
+			%}
+			{% set thumbnail = "/assets/images/frameworks/prototypes-part-1.webp" %}
+			{% set thumbnailAlt = "Prototypes, Part 1" %}
+			{%
+				set secondaryAction = { text: "Explore on GitHub", url:
+				"https://github.com/rebuild-digital/Rebuild-1-Prototypes" }
+			%}
+			{% set label = "" %}
+			{% set primaryAction = null %}
+			{% include "components/tool-card.njk" %}
+			{# Need 2: Prototypes, Part 2 (Rebuild2) #}
+			{% set title = "Prototypes, Part 2" %}
+			{%
+				set description = "The public prototypes built in 48 hours at Rebuild2 in Helsinki, exploring what AI could look like as a social experience rather than a personal one."
+			%}
+			{% set thumbnail = "/assets/images/frameworks/prototypes-part-2.webp" %}
+			{% set thumbnailAlt = "Prototypes, Part 2" %}
+			{%
+				set secondaryAction = { text: "Explore on GitHub", url:
+				"https://github.com/rebuild-digital/Rebuild-2-Prototypes" }
+			%}
+			{% set label = "" %}
+			{% set primaryAction = null %}
+			{% include "components/tool-card.njk" %}
+			{# Need 3: Social Design Principles #}
+			{% set title = "Social Design Principles" %}
+			{%
+				set description = "The Rebuild Covenant: five promises for life-enriching social networks. The Covenant Canvas and its AI skill help founders and product teams work out if and how the promises fit their service."
+			%}
+			{% set thumbnail = "/assets/images/frameworks/social-design-principles.webp" %}
+			{% set thumbnailAlt = "Social Design Principles" %}
+			{%
+				set secondaryAction = { text: "Explore the canvas", url:
+				"https://under-over-through.co/rebuild-canvas" }
+			%}
+			{% set label = "" %}
+			{% set primaryAction = null %}
+			{% include "components/tool-card.njk" %}
+			{# Need 4: Social Platform Economy #}
+			{% set title = "Social Platform Economy" %}
+			{%
+				set description = "Key numbers on the European social platform economy: revenue, market concentration and economic outflows."
+			%}
+			{% set thumbnail = "/assets/images/frameworks/social-platform-economy.webp" %}
+			{% set thumbnailAlt = "Social Platform Economy" %}
+			{% set secondaryAction = { text: "See the data", url: "/data/" } %}
+			{% set label = "" %}
+			{% set primaryAction = null %}
+			{% include "components/tool-card.njk" %}
+			{# Need 5: Investor Whitepaper #}
+			{% set title = "Investor Whitepaper" %}
+			{%
+				set description = "A first of its kind whitepaper outlining the investment opportunities and strategies for European social platforms."
+			%}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Investor Whitepaper" %}
+			{% set secondaryAction = null %} {% set label = "" %}
+			{% set primaryAction = null %}
 			{% include "components/tool-card.njk" %}
 		</div>
 	</div>
