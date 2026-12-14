@@ -7,13 +7,14 @@ const require = createRequire(import.meta.url);
 const { buildRevenueTable, formatEur, formatPercent } = require("../lib/platform-revenue.js");
 const data = require("../src/_data/platformRevenue.json");
 
-test("totals match the source sheet", () => {
+test("totals are the sheet's own TOTAL row", () => {
 	const t = buildRevenueTable(data);
-	assert.equal(t.total["2024"], 62.284);
-	assert.equal(t.total["2025"], 70.153);
-	// The sheet says 87.14; its 2026 EUR cells are rounded, so they add to 87.24
-	assert.equal(t.total["2026"], 87.241);
-	assert.equal(t.european["2026"] + t.nonEuropean["2026"], t.total["2026"]);
+	assert.deepEqual(t.total, { 2024: 62.28, 2025: 70.15, 2026: 87.14 });
+	assert.equal(formatEur(t.total["2026"]), "€87.1b");
+	assert.equal(Math.round(t.growth), 24);
+	for (const y of t.years) {
+		assert.equal(Math.round((t.european[y] + t.nonEuropean[y]) * 1000) / 1000, t.total[y]);
+	}
 });
 
 test("platforms are sorted by latest revenue, missing figures last", () => {
@@ -30,7 +31,15 @@ test("leader and European share come from the latest year", () => {
 });
 
 test("bad data fails loudly", () => {
-	const bad = (platform) => ({ years: ["2026"], groups: [{ name: "G", platforms: [platform] }] });
+	const bad = (platform) => ({
+		years: ["2026"],
+		totals: { 2026: 1 },
+		groups: [{ name: "G", platforms: [platform] }],
+	});
+	assert.throws(
+		() => buildRevenueTable({ years: ["2026"], groups: [] }),
+		/sheet's total for 2026/,
+	);
 	assert.throws(() => buildRevenueTable(bad({ name: "A", origin: "Mars", eur: { 2026: 1 } })), /origin/);
 	assert.throws(() => buildRevenueTable(bad({ name: "A", origin: "US", eur: { 2026: "1" } })), /number or null/);
 	assert.throws(() => buildRevenueTable(bad({ name: "A", origin: "US", eur: { 2026: 1 }, usd: 1 })), /unknown field/);
