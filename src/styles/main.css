@@ -446,7 +446,7 @@
 @layer components {
   /* Filter Button Component */
   .filter-button {
-    @apply inline-flex items-center gap-xs px-md lg:px-lg py-xs lg:py-sm text-sm rounded-4xl;
+    @apply inline-flex items-center gap-xs px-sm lg:px-md py-xxs lg:py-xs text-sm rounded-4xl;
     @apply border-2 border-dark text-dark;
     @apply transition-colors duration-200 cursor-pointer;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue;
