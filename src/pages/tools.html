@@ -105,18 +105,24 @@ permalink: /tools/index.html
 	<div class="container">
 		<h2 class="text-4xl mb-xl">Needs</h2>
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
-			{# Need 1: Prototypes, Rebuild2 #}
-			{% set title = "Prototypes, Rebuild2" %}
+			{# Need 1: Prototypes, Rebuild1 and Rebuild2 #}
+			{% set title = "Prototypes" %}
 			{%
-				set description = "Seven prototypes built in 48 hours at Rebuild2, exploring what AI could look like as a social experience rather than a personal one."
+				set description = "The public prototypes built in 48 hours at Rebuild1 in Copenhagen and Rebuild2 in Helsinki, open for anyone to explore and build on."
 			%}
-			{% set thumbnail = null %} {% set thumbnailAlt = "Prototypes, Rebuild2" %}
+			{% set thumbnail = null %} {% set thumbnailAlt = "Prototypes" %}
 			{%
-				set secondaryAction = { text: "Explore on GitHub", url:
+				set primaryAction = { text: "Rebuild1 prototypes", url:
+				"https://github.com/rebuild-digital/Rebuild-1-Prototypes" }
+			%}
+			{%
+				set secondaryAction = { text: "Rebuild2 prototypes", url:
 				"https://github.com/rebuild-digital/Rebuild-2-Prototypes" }
 			%}
 			{% set label = "" %}
 			{% include "components/tool-card.njk" %}
+			{# Reset so the primary button doesn't carry over to the next cards #}
+			{% set primaryAction = null %}
 			{# Need 2: Design Principles #}
 			{% set title = "Design Principles" %}
 			{%
