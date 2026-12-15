@@ -1,6 +1,6 @@
 # Rebuild 3 dinner seating lookup (seating.rebuild.net)
 
-**Date:** 2026-12-10 · **Status:** accepted · **Scope:** one-off event page, remove after Rebuild 3
+**Date:** 2026-12-10 · **Status:** removed 2026-12-15 · **Scope:** one-off event page, remove after Rebuild 3
 
 ## Decision
 Guests scan a QR code, type their name, and see their table for the Sunday dinner.
@@ -19,3 +19,5 @@ Every other server-side endpoint is in the Bunny edge script. Bunny's CDN caches
 
 ## Removal
 After the event: delete the page, the function, the redirect and its headers, the `SEATING_TABLES` env var, and the `seating.rebuild.net` domain and DNS record.
+
+Removed on 2026-12-15, after the dinner: the page, function, lookup library, tests, redirect and headers are gone from the repo. The `SEATING_TABLES` env var, the `seating.rebuild.net` project domain and its DNS record are deleted.
