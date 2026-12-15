@@ -29,9 +29,9 @@ Music brought him into technology design, and – in a way – it also pulled hi
   {{ imageCredit("Fernanda Cebrián") }}
 </div>
 
-"Spotify for me, that was the one that made me say 'okay this this is it. I'm not working for tech anymore'," he says. Instead, he moved into teaching, "making sure that the future generation of designers have their values and ethics and morals down."
+"Spotify for me, that was the one that made me say 'okay this is it. I'm not working for tech anymore'," he says. Instead, he moved into teaching, "making sure that the future generation of designers have their values and ethics and morals down."
 
-Baumgardt is not against technology, he'd just like to move away from the Silicon Valley model. At Rebuild2, his team on the [Social Design Framework track](/insights/social-design-framework-track/), turned that perspective into a tool makers can use to assess their platforms across 12 categories, from identity to reputation to agency in just a few minutes.
+Baumgardt is not against technology, he'd just like to move away from the Silicon Valley model. At Rebuild2, his team on the [Social Design Framework track](/insights/social-design-framework-track/) turned that perspective into a tool makers can use to assess their platforms across 12 categories, from identity to reputation to agency in just a few minutes.
 
 That speed is something that Baumgardt thinks has held Europe back previously, and debilitating perfectionism. "We plan everything very thoroughly; there's a very clear road map; everything is secured and set in stone; and then we are ready," he says, seemingly remembering specific projects over the years. "And the moment when we are ready, and it has taken a year, or two years, or three years, then we realise: 'Oh shit, the Americans have already built a crappy version of it'." It's not about Europe rejecting the desire for things to be done properly, but just finding a balance between perfection and pace. "There could be a hybrid," Baumgardt says, "which would be powerful."
 
@@ -48,4 +48,4 @@ Where Europe has a clear edge, he explains, is in our work culture. European env
 
 The advice he gives his students is starkly relevant to European founders. "Be yourself," he says, "Know what you want; know what you're good at; know what you still have a learning edge on, and be brave enough to express that." It also chimes with a comment Margrethe Vestager made on stage on the first day of Rebuild2: "It's not about us sleeping, it's about us being lazy." Europeans, in recent history, she explained, have grown far too comfortable relying on other countries' innovations.
 
-"Don't wait," advises Baumgardt, "Take action. Be Proactive." He paraphrases advice from Obama: "When somebody raises their hand, when there is something to do, and the others are all looking in the other direction – that's something that sticks, that elevates you."
+"Don't wait," advises Baumgardt, "Take action. Be proactive." He paraphrases advice from Obama: "When somebody raises their hand, when there is something to do, and the others are all looking in the other direction – that's something that sticks, that elevates you."
