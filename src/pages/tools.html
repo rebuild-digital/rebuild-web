@@ -114,7 +114,7 @@ permalink: /tools/index.html
 
 <hr />
 
-{# Needs - tools the sector still needs. Whitepaper thumbnail to be added. #}
+{# Needs - tools the sector still needs. #}
 <section class="py-4xl">
 	<div class="container">
 		<h2 class="text-4xl mb-xl">Needs</h2>
@@ -172,14 +172,15 @@ permalink: /tools/index.html
 			{% set label = "" %}
 			{% set primaryAction = null %}
 			{% include "components/tool-card.njk" %}
-			{# Need 5: Investor Whitepaper #}
-			{% set title = "Investor Whitepaper" %}
+			{# Need 5: Social Platform Investment Paper #}
+			{% set title = "Social Platform Investment Paper" %}
 			{%
-				set description = "A first of its kind whitepaper outlining the investment opportunities and strategies for European social platforms."
+				set description = "The European Social Platform Investment Thesis: why US investors pulled back from social, and where Europe can win. A first of its kind whitepaper from the Rebuild Investor Track in Paris."
 			%}
-			{% set thumbnail = null %} {% set thumbnailAlt = "Investor Whitepaper" %}
+			{% set thumbnail = "/assets/images/frameworks/social-platform-investment-paper.webp" %}
+			{% set thumbnailAlt = "Social Platform Investment Paper" %}
 			{% set secondaryAction = null %} {% set label = "" %}
-			{% set primaryAction = null %}
+			{% set primaryAction = { text: "Download PDF", url: "/downloads/frameworks/social-platform-investment-thesis.pdf" } %}
 			{% include "components/tool-card.njk" %}
 		</div>
 	</div>
