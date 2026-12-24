@@ -1,6 +1,6 @@
 ---
 title: "From screen time to making things: inside the Rebuild School"
-date: 2026-12-24
+date: 2026-12-23
 author: "Matt Muir"
 tags:
   - Stories
