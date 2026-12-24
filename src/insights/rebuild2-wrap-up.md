@@ -4,7 +4,7 @@ date: 2026-12-24
 author: "Matt Muir and Sophia Epstein"
 tags:
   - Stories
-excerpt: "Looking back at Rebuild2 on Lonna, a small island in Helsinki bay, where three days stopped feeling like an industry event and started feeling like a summer school."
+excerpt: "Looking back at Rebuild2 on Lonna, a small island in Helsinki, where three days stopped feeling like an industry event and started feeling like a summer school."
 featured_image: "/assets/images/rebuild2-wrap-up-papers.jpg"
 featured_image_credit: "Fernanda Cebrián"
 published: true
@@ -12,11 +12,11 @@ published: true
 
 {% from "components/image-credit.njk" import imageCredit %}
 
-#### Looking back at Rebuild2 on Lonna, a small island in Helsinki bay, where three days stopped feeling like an industry event and started feeling like a summer school.
+#### Looking back at Rebuild2 on Lonna, a small island in Helsinki, where three days stopped feeling like an industry event and started feeling like a summer school.
 
 There is a particular quality to a conference you can only reach by boat.
 
-For three days at the end of August, more than two hundred founders, designers, engineers, investors and pioneers of European social platforms took the ferry from Lyypekin laituri out to Lonna, a small island in Helsinki bay with a handful of buildings, a square, a sauna and not much else. You arrived together. You left together. In between, there was nowhere to slope off to, no hotel lobby to retreat into, no second track running in a distant hall. There was just the island, the schedule, and everybody else on it.
+For three days at the end of August, more than two hundred founders, designers, engineers, investors and pioneers of European social platforms took the ferry from Lyypekin laituri out to Lonna, a small island in Helsinki with a handful of buildings, a square, a sauna and not much else. You arrived together. You left together. In between, there was nowhere to slope off to, no hotel lobby to retreat into, no second track running in a distant hall. There was just the island, the schedule, and everybody else on it.
 
 We had described Rebuild2 in advance as a summer camp, a place where the people building Europe's social platforms teach each other how to build, design and scale them. That framing survived contact with reality. The run club met at Kaivopuisto Park at nine on Sunday morning, before anything official had started. Lunch happened at Hietalahti Market Hall. Day three opened, at nine sharp on the terrace, with a song. Somewhere between the forty-odd masterclasses, the open space sessions that sprawled across Monday afternoon, the community dinners and the drinks at Sofia, Rebuild2 stopped feeling like an industry event and started feeling like a summer school for a discipline that is only now working out what it is.
 
