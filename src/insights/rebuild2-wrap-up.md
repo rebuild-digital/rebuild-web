@@ -1,6 +1,6 @@
 ---
 title: "Time to build"
-date: 2026-12-24
+date: 2026-12-24T02:00:00Z
 author: "Matt Muir and Sophia Epstein"
 tags:
   - Stories
