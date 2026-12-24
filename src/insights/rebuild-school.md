@@ -71,7 +71,7 @@ The final presentations showed what happens when children are given permission t
 
 **[Lowkey Social](https://lowkeysocial.alfredmurray.com/)** was a social platform specifically for young people, separating under-18s from adults and incorporating extensive accessibility settings. Its creator also built in self-imposed time limits, including periods when the service simply became inaccessible. Asked what happened when someone turned 18, the answer was wonderfully brutal: they got redirected to Facebook.
 
-Another young person built **[Ride and Share](https://ride-and-share-app.lovable.app/)**, a cycling community for children interested in the Tour de France, where young riders could connect, chat and track their cycling without adults dominating the space.
+Another young person built a **[cycling community](https://ride-and-share-app.lovable.app/)** for children interested in the Tour de France, where young riders could connect, chat and track their cycling without adults dominating the space.
 
 **LocalUp** turned language learning into something more social and mischievous, combining lessons, tests and rewards with live communication between speakers of different languages. Fail a test and the entire interface changed into that language for 24 hours.
 
