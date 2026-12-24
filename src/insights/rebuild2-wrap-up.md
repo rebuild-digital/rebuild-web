@@ -62,13 +62,13 @@ They sketched, wireframed, went on field missions around Rebuild to pitch their 
 
 What Helsinki produced, beyond the prototypes and the principles, was the beginnings of an answer to the question of what happens when Rebuild stops.
 
-Michael Thompson has been working on the shape of an industry organisation for the European social platform sector – one that does the traditional jobs of political influence, sectoral knowledge, convening and public identity, but which does not feel like a traditional industry body, because agility is the thing the sector cannot afford to lose. Four elements: engage the founders, establish governance, secure financing, then recruit. The immediate purpose is focus – taking the baton, holding the letter's principles and the design covenants in place, and telling the world that something is happening here. He is confident there will be green shoots by December, and wry about why it matters: better to do this while the iron is hot, and before we all start forgetting how important it was.
+Michael Thompson has been working on the shape of an industry organisation for the European social platform sector – one that does the traditional jobs of political influence, sectoral knowledge, convening and public identity, but which does not feel like a traditional industry body, because agility is the thing the sector cannot afford to lose. Four elements: engage the founders, establish governance, secure financing, then recruit. The immediate purpose is focus – taking the baton, holding the letter's principles and the design covenants in place, and telling the world that something is happening here. He was confident there would be green shoots by December, and wry about why it mattered: better to do this while the iron is hot, and before we all start forgetting how important it was.
 
 > “If your pitch is 'we're TikTok, but European', that's not enough. We can do better than that.”
 >
 > <cite>Alessio Avellan Borgmeyer</cite>
 
-Rebuild3 runs in Paris from 13 to 15 December, and it will be the final one. Rebuild sunsets on the 15th, by design, open-sourcing every framework, tool and resource back to the industry it was built to catalyse. The top cases get presented, the priorities for the next decade get set, and then the scaffolding comes down.
+Rebuild3 ran in Paris from 13 to 15 December, and it was the final one. Rebuild sunset on the 15th, by design, open-sourcing every framework, tool and resource back to the industry it was built to catalyse. The top cases were presented, the priorities for the next decade were set, and then the scaffolding came down.
 
 Alessio's warning is the right note to end on. Sovereignty is a reason to exist, but it is not a product. "If your pitch is 'we're TikTok, but European', that's not enough. We can do better than that."
 
