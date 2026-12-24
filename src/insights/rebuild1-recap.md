@@ -5,7 +5,7 @@ author: "Matt Muir"
 tags:
   - Stories
 excerpt: "Looking back at Rebuild1 in Copenhagen, where 200 builders from 26 countries began laying the foundations for Europe's social platform renaissance."
-featured_image: "/assets/images/rebuild1-recap-1.jpg"
+featured_image: "/assets/images/rebuild1-recap-stage.jpg"
 featured_image_credit: "Fernanda Cebrián"
 published: true
 ---
@@ -25,7 +25,7 @@ Rebuild was conceived as a twelve-month sprint, one whose aim was not to build a
 Vestager offered a rather nice reframing of the European regulatory environment, so often cited as one of the reasons why we supposedly can't build things here: think of regulation as a design brief. We have been unusually explicit as a continent about the outcomes we want technology to deliver, and those we want it to avoid. For a generation of designers and product builders, that ought to be quite an exciting starting point.
 
 <div class="relative my-2xl">
-  <img src="/assets/images/rebuild1-recap-2.jpg" alt="Two participants talk on red stools beneath a wall reading Rebuild. European Social Platforms." loading="lazy" class="block w-full my-0" />
+  <img src="/assets/images/rebuild1-recap-stools.jpg" alt="Two participants talk on red stools beneath a wall reading Rebuild. European Social Platforms." loading="lazy" class="block w-full my-0" />
   {{ imageCredit("Fernanda Cebrián") }}
 </div>
 
@@ -40,7 +40,7 @@ And so, over two days, build is what we did. Alongside panels discussing social 
 We developed the Social Needs Map, an attempt to articulate the breadth of human needs which social technology can address, from trust and belonging to our ability to participate in civic life, and to give builders a means of thinking about which of those needs their products serve. Elsewhere, Martin Sønderlev Christensen and Alexander Baumgardt led work on developing a prototypical Social Design Framework, bringing decades of accumulated knowledge about designing for social interaction into a form that the next generation of builders might practically make use of.
 
 <div class="relative my-2xl">
-  <img src="/assets/images/rebuild1-recap-3.jpg" alt="Participants gather in front of a wall-sized illustrated recording of the three days of Rebuild, titled Rebuild. European Social Platforms." loading="lazy" class="block w-full my-0" />
+  <img src="/assets/images/rebuild1-recap-wall.jpg" alt="Participants gather in front of a wall-sized illustrated recording of the three days of Rebuild, titled Rebuild. European Social Platforms." loading="lazy" class="block w-full my-0" />
   {{ imageCredit("Fernanda Cebrián") }}
 </div>
 
@@ -52,15 +52,15 @@ Building social platforms, though, takes more than just time and effort and a go
 
 The source of much of the optimism in Copenhagen was the extent to which the people building these things seemed genuinely invested in each other's success. There's an interesting parallel between what many of the founders at Rebuild are attempting to achieve with their products – connecting people with common interests, enabling collaboration, creating communities which amount to more than the sum of their parts – and what we are attempting to achieve through Rebuild itself.
 
-<div class="relative my-2xl">
-  <img src="/assets/images/rebuild1-recap-4.jpg" alt="A packed room of Rebuild participants wave at the camera." loading="lazy" class="block w-full my-0" />
-  {{ imageCredit("Fernanda Cebrián") }}
-</div>
-
 The most visible expression of that was the Rebuild Letter, collectively shaped by the people gathered at Rebuild1 and signed by some two hundred participants. It sets out an ambition for European social platforms built at every conceivable scale, through every conceivable model of organisation, and calls on the continent's citizens, businesses and institutions to play an active part in their adoption and development.
 
 There was also frank discussion about the impact of the past two decades and what has been lost by allowing American platforms to dominate – a huge amount of money. One of the tasks of the Rebuild project over its lifetime is to quantify the exact scale of the value of social platforms to the European economy, and how much additional income could be secured for the continent if we reversed the past two decades of Meta-domination. The cost of not doing so is measured in tens of billions lost from European economies, and in an industry Europe once pioneered and then let slip; so Rebuild1 saw the beginning of the social platform economy project, seeking to produce accurate data about the potential value of social platforms to the European economy.
 
 In their closing conversation, Vestager and Madsen-Mygdal returned to the importance of Europe finding a narrative about its technological capabilities which isn't predicated on comparison with the US or China. Europe's diversity – of languages, cultures, markets and ways of organising ourselves – is often cited as one of the reasons why we have failed to build globally dominant consumer technology businesses. What if, when it comes to building the next generation of social platforms, that diversity is precisely the thing that gives us an advantage?
+
+<div class="relative my-2xl">
+  <img src="/assets/images/rebuild1-recap-crowd.jpg" alt="A packed room of Rebuild participants wave at the camera." loading="lazy" class="block w-full my-0" />
+  {{ imageCredit("Fernanda Cebrián") }}
+</div>
 
 We arrived in Copenhagen with a fairly clear idea of what we wanted to help build, and why. What we left with was a much better idea of who was going to build it. Which, for an endeavour predicated on the idea that good things happen when you connect people, felt like a rather appropriate beginning.
