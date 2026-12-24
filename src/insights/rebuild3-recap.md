@@ -5,7 +5,7 @@ author: "Matt Muir"
 tags:
   - Stories
 excerpt: "In Paris, Rebuild3 brought the Rebuild project to its planned close and handed its work on to a new European Social Platform Association, built by and for the people building Europe's social platforms."
-featured_image: "/assets/images/rebuild3-recap-education.jpg"
+featured_image: "/assets/images/rebuild3-recap-room.jpg"
 featured_image_credit: "Fernanda Cebrián"
 published: true
 ---
@@ -26,24 +26,29 @@ The work led by Morten Bjørn on the [European Social Platform Directory](/direc
 
 We also now have a much better idea of the scale of the economic opportunity presented by these businesses. Rebuild's analysis of the European social platform economy estimates they will generate €87.1bn in revenue in Europe in 2026, an increase of 24% on the previous year; just 3.7% of that revenue goes to European companies, with around 60% going to one company alone: Meta. Think for a second about the second- and third-order effects on the European economy of shifting even a relatively modest proportion of that money back to the continent. The jobs, the businesses servicing those businesses, the expertise accumulated here, the successful founders with both the capital and the inclination to invest in the next generation of European companies. As Madsen-Mygdal put it, it's about "getting those flywheels to run the other way".
 
-This is why a significant part of our work in Paris was about getting Europe's investors to look again at social platforms. The European Social Platform Investment Thesis, the white paper developed over the course of Rebuild by prominent investors Nancy Brito, Grégoire Letort and Neil Murray, opens with a rather good question: would you have invested in Vinted in 2009?
-
 <div class="relative my-2xl">
   <img src="/assets/images/rebuild3-recap-cards.jpg" alt="A visitor at Rebuild3 looks at cards for European social platforms hung from strings with clothes pegs" loading="lazy" class="block w-full my-0" />
   {{ imageCredit("Fernanda Cebrián") }}
 </div>
 
+This is why a significant part of our work in Paris was about getting Europe's investors to look again at social platforms. The European Social Platform Investment Thesis, the white paper developed over the course of Rebuild by prominent investors Nancy Brito, Grégoire Letort and Neil Murray, opens with a rather good question: would you have invested in Vinted in 2009?
+
 The paper makes the case that the retreat of venture capital from social (US venture funding for social startups fell by 85% between 2021 and 2025) is in part a reflection of a rather narrow conception of what a social platform is and how it might make money. The economics of a subscription-based dating service, a peer-to-peer marketplace or a platform serving a particular professional community are quite different from those of a business whose viability depends on persuading a billion people to look at a feed for as long as possible. There is no reason why all these businesses should be funded in the same way, and the paper explores how everything from networks of angel investors to community ownership and public-private financing might help build out the sector.
 
 In Paris we secured commitments from a dozen of Europe's leading early-stage investors to review every pitch from Monday's platform sessions, alongside facilitating introductions between founders and potential backers. We encouraged builders to send the investment paper to their existing investors and, perhaps more importantly, to the ones who'd previously turned them down.
 
-There was a similarly concerted effort to introduce Europe's social platforms to the continent's media. Over 500 journalists across Europe were contacted on Monday, and within hours the first coverage was beginning to appear from Japan to Denmark and beyond. Alongside the central communications effort, we developed materials which individual founders could adapt for their own markets; one of the advantages of having hundreds of European social platform entrepreneurs in a network is that you also have hundreds of people capable of telling the story of European social platforms in a way that's relevant to their particular bit of Europe.
-
 > Would you have invested in Vinted in 2009?
+
+There was a similarly concerted effort to introduce Europe's social platforms to the continent's media. Over 500 journalists across Europe were contacted on Monday, and within hours the first coverage was beginning to appear from Japan to Denmark and beyond. Alongside the central communications effort, we developed materials which individual founders could adapt for their own markets; one of the advantages of having hundreds of European social platform entrepreneurs in a network is that you also have hundreds of people capable of telling the story of European social platforms in a way that's relevant to their particular bit of Europe.
 
 Of course, much of what Rebuild has made over the past twelve months is designed to be useful to someone who is sitting in front of a laptop wondering how to build a better social platform.
 
 The Social Needs Map, which emerged from our work in Copenhagen, gives builders a means of thinking systematically about the human needs their products might address. The Social Platform Taxonomy, alongside our work on models of ownership and operation and the different scales at which social platforms can operate, helps unpick the extraordinarily broad set of activities that we've rather unhelpfully bundled together under the banner of 'social media'.
+
+<div class="relative my-2xl">
+  <img src="/assets/images/rebuild3-recap-education.jpg" alt="Two people talk in front of a Rebuild Education display reading 'Classrooms can build it too'" loading="lazy" class="block w-full my-0" />
+  {{ imageCredit("Fernanda Cebrián") }}
+</div>
 
 Martin Sønderlev Christensen and [Alexander Baumgardt](/insights/alex-baumgardt/)'s Social Design Framework has evolved from something being sketched out on paper in Copenhagen into an AI-assisted tool through which founders can interrogate the design of their products, examining everything from the nature of identity and reputation within a service to the degree of agency afforded its users. Alongside it sit the design covenants developed by Christian Lindholm, Simona Maschi and Marco Samarotti and the accompanying Covenant Canvas, which give product teams a practical means of determining how well the mechanics of the things they're building reflect their stated values.
 
@@ -51,14 +56,14 @@ And one of the most interesting and unexpected things to have emerged from Rebui
 
 All of these resources are being made available to the industry, to use, adapt, improve upon and, where necessary, disagree with – because Rebuild was never intended to be the final word on any of this.
 
+Which brings us to ESPA (whose name is set to be finalised by its seven-person board in the coming weeks and months).
+
+Much of the work in Paris, facilitated by Michael Thomsen, was about determining how an industry body for European social platforms might work, and how it might be designed to retain some of the characteristics that have made Rebuild effective. Over the course of two days, working groups tackled questions of investment, monetisation, design, technology and data, lobbying, communications, networking and the financing of the organisation itself.
+
 <div class="relative my-2xl">
   <img src="/assets/images/rebuild3-recap-table.jpg" alt="Three participants talk around a table beneath Rebuild signage at Rebuild3" loading="lazy" class="block w-full my-0" />
   {{ imageCredit("Fernanda Cebrián") }}
 </div>
-
-Which brings us to ESPA (whose name is set to be finalised by its seven-person board in the coming weeks and months).
-
-Much of the work in Paris, facilitated by Michael Thomsen, was about determining how an industry body for European social platforms might work, and how it might be designed to retain some of the characteristics that have made Rebuild effective. Over the course of two days, working groups tackled questions of investment, monetisation, design, technology and data, lobbying, communications, networking and the financing of the organisation itself.
 
 What emerged was an organisation committed to giving European social platforms a collective identity and a voice in the worlds of policy and media, to facilitating access to funding, expertise and partnerships, and to advancing the cause of people-first technology, interoperability, open standards and European digital sovereignty. The intention is that it will convene the industry annually in much the same spirit as the Rebuild gatherings.
 
