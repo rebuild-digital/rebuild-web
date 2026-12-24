@@ -1,7 +1,7 @@
 ---
 title: "Time to build"
 date: 2026-12-24
-author: "Rebuild Team"
+author: "Matt Muir and Sophia Epstein"
 tags:
   - Stories
 excerpt: "Looking back at Rebuild2 on Lonna, a small island in Helsinki bay, where three days stopped feeling like an industry event and started feeling like a summer school."
