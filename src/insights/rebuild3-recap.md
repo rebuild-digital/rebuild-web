@@ -1,5 +1,5 @@
 ---
-title: "The rebuilding has only just begun"
+title: "Passing the baton"
 date: 2026-12-24T03:00:00Z
 author: "Matt Muir"
 tags:
